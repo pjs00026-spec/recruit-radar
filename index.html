@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruit Radar · D·I</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Roboto,sans-serif;background:#0d2845;color:#e8f4ff;min-height:100vh}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#132d50}::-webkit-scrollbar-thumb{background:#2a5a90;border-radius:3px}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes glow{0%,100%{box-shadow:0 0 8px rgba(0,230,118,.25)}50%{box-shadow:0 0 20px rgba(0,230,118,.55)}}
+    @keyframes goldGlow{0%,100%{box-shadow:0 0 6px rgba(255,215,0,.2)}50%{box-shadow:0 0 18px rgba(255,215,0,.45)}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+    select option{background:#163255;color:#e8f4ff}
+    textarea{resize:none}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo,useCallback}=React;
+
+/* ── ICONS ─────────────────────────────────────────────────────────── */
+const I=({d,size=18,color="currentColor",style={}})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    style={{display:"inline-block",flexShrink:0,verticalAlign:"middle",...style}}
+    dangerouslySetInnerHTML={{__html:d}}/>
+);
+const Search  =p=><I {...p} d='<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'/>;
+const Trend   =p=><I {...p} d='<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'/>;
+const Zap     =p=><I {...p} d='<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'/>;
+const UserIco =p=><I {...p} d='<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'/>;
+const ClockIco=p=><I {...p} d='<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'/>;
+const Shield  =p=><I {...p} d='<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'/>;
+const Award   =p=><I {...p} d='<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>'/>;
+const Chev    =p=><I {...p} d='<polyline points="6 9 12 15 18 9"/>'/>;
+const Building=p=><I {...p} d='<rect x="2" y="3" width="20" height="18"/><path d="M8 21V10h8v11"/><path d="M6 6h.01M10 6h.01M14 6h.01M18 6h.01"/>'/>;
+const Female  =p=><I {...p} d='<circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="17" x2="15" y2="17"/>'/>;
+const Male    =p=><I {...p} d='<circle cx="10.5" cy="13.5" r="5"/><line x1="19" y1="5" x2="14.5" y2="9.5"/><polyline points="19 5 19 10 14 5"/>'/>;
+const X       =p=><I {...p} d='<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'/>;
+const Trophy  =p=><I {...p} d='<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>'/>;
+const Star    =p=><I {...p} d='<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'/>;
+const Arrow   =p=><I {...p} d='<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'/>;
+const InfoIco =p=><I {...p} d='<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'/>;
+const Check   =p=><I {...p} d='<polyline points="20 6 9 17 4 12"/>'/>;
+const Clip    =p=><I {...p} d='<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>'/>;
+const Eye     =p=><I {...p} d='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'/>;
+const ExLink  =p=><I {...p} d='<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'/>;
+const Radar   =p=><I {...p} d='<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'/>;
+
+/* ── NCAA BENCHMARK DATA (2024-25 SCY) ─────────────────────────────── */
+// A Cut = automatic qualifier · B Cut = provisional qualifier
+const WOMEN={
+  "50 Free"   :{A:21.46, B:22.01},
+  "100 Free"  :{A:46.80, B:48.08},
+  "200 Free"  :{A:102.69,B:105.15},
+  "500 Free"  :{A:275.50,B:283.50},
+  "1650 Free" :{A:947.46,B:976.80},
+  "100 Back"  :{A:51.13, B:52.45},
+  "200 Back"  :{A:110.89,B:113.75},
+  "100 Breast":{A:57.75, B:59.23},
+  "200 Breast":{A:125.25,B:128.72},
+  "100 Fly"   :{A:50.78, B:52.10},
+  "200 Fly"   :{A:111.66,B:114.50},
+  "200 IM"    :{A:113.29,B:116.20},
+  "400 IM"    :{A:242.90,B:249.90},
+};
+const MEN={
+  "50 Free"   :{A:18.77, B:19.25},
+  "100 Free"  :{A:40.97, B:42.00},
+  "200 Free"  :{A:90.67, B:92.99},
+  "500 Free"  :{A:248.73,B:255.29},
+  "1650 Free" :{A:859.73,B:884.14},
+  "100 Back"  :{A:44.32, B:45.49},
+  "200 Back"  :{A:97.18, B:99.59},
+  "100 Breast":{A:50.88, B:52.19},
+  "200 Breast":{A:111.89,B:114.69},
+  "100 Fly"   :{A:44.32, B:45.49},
+  "200 Fly"   :{A:99.82, B:102.39},
+  "200 IM"    :{A:101.65,B:104.29},
+  "400 IM"    :{A:218.86,B:224.59},
+};
+
+// LCM→SCY conversion factors per event.
+// Baseline: 0.885 (high-level competitive swimmers, per-event empirical data).
+// Principle: shorter events benefit more from extra SCY turns → lower factor.
+//            Distance events approach 1:1 (fewer turns per distance).
+// 1650 Free is a special case: 1650y ≈ 1509m vs 1500m LCM — nearly same distance.
+const LCM_FACTORS={
+  "50 Free":0.880,   // sprint — most turns per distance, biggest SCY advantage
+  "100 Free":0.885,  // baseline (matches elite SCY/LCM splits empirically)
+  "200 Free":0.890,
+  "500 Free":0.900,  // longer; fewer turns per yard
+  "1650 Free":0.981, // 1500m LCM ≈ 1650y SCY (distance nearly equal, minimal course correction)
+  "100 Back":0.882,
+  "200 Back":0.889,
+  "100 Breast":0.880, // breast benefits least from turns
+  "200 Breast":0.888,
+  "100 Fly":0.882,
+  "200 Fly":0.889,
+  "200 IM":0.886,
+  "400 IM":0.893,
+};
+
+// Plausible SCY time ranges per event (covers both genders, D1-relevant window)
+const EV_RANGE={
+  "50 Free":[17,38],"100 Free":[37,83],"200 Free":[82,182],
+  "500 Free":[226,500],"1650 Free":[840,1260],
+  "100 Back":[39,92],"200 Back":[86,198],
+  "100 Breast":[46,106],"200 Breast":[102,232],"100 Fly":[39,92],
+  "200 Fly":[88,202],"200 IM":[88,202],"400 IM":[196,432],
+};
+// Same ranges scaled for LCM (divide SCY range by factor)
+const EV_RANGE_LCM=Object.fromEntries(
+  Object.entries(EV_RANGE).map(([ev,[lo,hi]])=>[ev,[lo/LCM_FACTORS[ev],hi/LCM_FACTORS[ev]]])
+);
+
+/* ── CONFERENCES ────────────────────────────────────────────────────── */
+// aF / bF / t24 = multiplier vs NCAA B Cut for A Final / B Final / Top-24 invited
+// aF < 1.000 means A Final cut is faster than the NCAA B Cut (elite conferences)
+// Values derived from historical conference championship standards
+const CONFS={
+  // Power Five (current alignments after 2024 realignment)
+  "SEC":     {l:"SEC",       f:"Southeastern Conference",          aF:0.993,bF:1.014,t24:1.037},
+  "Big Ten": {l:"Big Ten",   f:"Big Ten Conference",               aF:0.996,bF:1.017,t24:1.040},
+  "ACC":     {l:"ACC",       f:"Atlantic Coast Conference",        aF:0.998,bF:1.020,t24:1.044},
+  "Big 12":  {l:"Big 12",    f:"Big 12 Conference",               aF:1.006,bF:1.028,t24:1.052},
+  // Upper mid-major
+  "Big West":{l:"Big West",  f:"Big West Conference",              aF:1.018,bF:1.040,t24:1.064},
+  "American":{l:"American",  f:"American Athletic Conference",     aF:1.036,bF:1.060,t24:1.085},
+  "MWC":     {l:"Mtn West",  f:"Mountain West Conference",         aF:1.044,bF:1.068,t24:1.094},
+  "Ivy":     {l:"Ivy",       f:"Ivy League",                       aF:1.052,bF:1.078,t24:1.106},
+  // Mid-major
+  "C-USA":   {l:"C-USA",     f:"Conference USA",                   aF:1.053,bF:1.078,t24:1.105},
+  "SoCon":   {l:"SoCon",     f:"Southern Conference",              aF:1.060,bF:1.086,t24:1.114},
+  "Big East":{l:"Big East",  f:"Big East Conference",              aF:1.062,bF:1.090,t24:1.120},
+  "MAC":     {l:"MAC",       f:"Mid-American Conference",          aF:1.066,bF:1.093,t24:1.121},
+  "WCC":     {l:"WCC",       f:"West Coast Conference",            aF:1.072,bF:1.098,t24:1.128},
+  "A-10":    {l:"A-10",      f:"Atlantic 10 Conference",           aF:1.077,bF:1.104,t24:1.134},
+  "Patriot": {l:"Patriot",   f:"Patriot League",                   aF:1.082,bF:1.110,t24:1.140},
+  "CAA":     {l:"CAA",       f:"Colonial Athletic Association",    aF:1.088,bF:1.116,t24:1.146},
+  "ASUN":    {l:"ASUN",      f:"Atlantic Sun Conference",          aF:1.095,bF:1.124,t24:1.155},
+  // Lower mid-major
+  "MVC":     {l:"MVC",       f:"Missouri Valley Conference",       aF:1.098,bF:1.128,t24:1.160},
+  "AE":      {l:"Amer. East",f:"America East Conference",          aF:1.100,bF:1.130,t24:1.162},
+  "Horizon": {l:"Horizon",   f:"Horizon League",                   aF:1.104,bF:1.134,t24:1.166},
+  "MAAC":    {l:"MAAC",      f:"Metro Atlantic Athletic Conf.",    aF:1.108,bF:1.138,t24:1.170},
+  "Summit":  {l:"Summit",    f:"Summit League",                    aF:1.110,bF:1.142,t24:1.174},
+  "Big South":{l:"Big South",f:"Big South Conference",             aF:1.114,bF:1.148,t24:1.180},
+  "NEC":     {l:"NEC",       f:"Northeast Conference",             aF:1.120,bF:1.156,t24:1.190},
+  "Sun Belt":{l:"Sun Belt",  f:"Sun Belt Conference",              aF:1.058,bF:1.086,t24:1.115},
+};
+const CORD=["SEC","Big Ten","ACC","Big 12","Big West","American","MWC","Ivy","C-USA","SoCon","Big East","MAC","WCC","A-10","Patriot","CAA","ASUN","MVC","AE","Horizon","MAAC","Summit","Big South","NEC","Sun Belt"];
+
+/* ── ABBREVIATION / NICKNAME LOOKUP ─────────────────────────────────── */
+// Maps typed abbreviations / mascot names → a fragment of the actual school name.
+// The search filter checks this on exact-query matches so "fsu" finds Florida State, etc.
+const ABBR={
+  // Unambiguous team abbreviations
+  "fsu":"florida state","noles":"florida state","seminoles":"florida state",
+  "fau":"florida atlantic","owls":"florida atlantic",
+  "fgcu":"florida gulf coast","eagles":"florida gulf coast",
+  "unf":"north florida","ospreys":"north florida",
+  "osu":"ohio state","buckeyes":"ohio state",
+  "isu":"iowa state","cyclones":"iowa state",
+  "ecu":"east carolina","pirates":"east carolina",
+  "usf":"south florida","bulls":"south florida",
+  "gcsu":"grand canyon","antelopes":"grand canyon",
+  "csf":"cal state fullerton",
+  "csu":"colorado state","rams":"colorado state",
+  "sdsu":"san diego state","aztecs":"san diego state",
+  "sjsu":"san jose state","spartans":"san jose state",
+  "lmu":"loyola marymount","lions":"loyola marymount",
+  "scu":"santa clara","broncos":"santa clara",
+  "csub":"cal state bakersfield",
+  "ucsb":"uc santa barbara","gauchos":"uc santa barbara",
+  "ucsd":"uc san diego","tritons":"uc san diego",
+  "ucd":"uc davis","aggies (davis)":"uc davis",
+  "uci":"uc irvine","anteaters":"uc irvine",
+  "etsu":"east tennessee state","buccaneers":"etsu",
+  "odu":"old dominion","monarchs":"old dominion",
+  "jmu":"james madison","dukes":"james madison",
+  "wku":"western kentucky","hilltoppers":"western kentucky",
+  "mtsu":"middle tennessee","blue raiders":"middle tennessee",
+  "psu":"penn state","nittany":"penn state",
+  "msu":"michigan state","spartans":"michigan state",
+  "wvu":"west virginia","mountaineers":"west virginia",
+  "vt":"virginia tech","hokies":"virginia tech",
+  "gt":"georgia tech","gatech":"georgia tech",
+  "nd":"notre dame","irish":"notre dame",
+  "ncsu":"nc state","ncstate":"nc state","wolfpack":"nc state",
+  "tamu":"texas a&m","aggies":"texas a&m",
+  "uva":"virginia","hoos":"virginia","wahoos":"virginia",
+  "bama":"alabama","tide":"alabama",
+  "bc":"boston college",
+  "uf":"florida","gators":"florida",
+  "uga":"georgia","dawgs":"georgia","bulldogs":"georgia",
+  "asu":"arizona state","sun devils":"arizona state",
+  "kstate":"kansas state","ksu":"kansas state",
+  "okstate":"oklahoma state",
+  "ttu":"texas tech","red raiders":"texas tech",
+  "jmu":"james madison",
+  "uncw":"nc wilmington",
+  "uncg":"unc greensboro",
+  "mizzou":"missouri","mu":"missouri",
+  "vandy":"vanderbilt",
+  "cuse":"syracuse",
+  "pitt":"pittsburgh",
+  "ducks":"oregon",
+  "huskies":"washington",
+  "hawkeyes":"iowa",
+  "huskers":"nebraska","cornhuskers":"nebraska",
+  "illini":"illinois",
+  "gophers":"minnesota","umn":"minnesota",
+  "hoosiers":"indiana","iu":"indiana",
+  "boilermakers":"purdue",
+  "wolverines":"michigan","umich":"michigan",
+  "badgers":"wisconsin",
+  "razorbacks":"arkansas","hogs":"arkansas",
+  "vols":"tennessee","volunteers":"tennessee",
+  "gamecocks":"south carolina",
+  "longhorns":"texas",
+  "bruins":"ucla",
+  "trojans":"usc",
+  "bears":"cal",
+  "cardinal":"stanford",
+  "tarheels":"unc","tar heels":"unc",
+  "deacs":"wake forest","demon deacons":"wake forest",
+  "blue devils":"duke",
+  "hurricanes":"miami (fl)","canes":"miami (fl)",
+  "bearcats":"cincinnati",
+  "buffs":"colorado",
+  "utes":"utah","u of u":"utah",
+  "jayhawks":"kansas","ku":"kansas",
+  "horned frogs":"tcu",
+  "knights":"ucf",
+  "mountaineers":"west virginia",
+  "app state":"appalachian","app":"appalachian",
+  "siu edwardsville":"siue",
+  "eky":"eastern kentucky","eku":"eastern kentucky",
+  "usa":"south alabama","jaguar":"south alabama","jaguars":"south alabama",
+  "ucsd":"uc san diego","ucsb":"uc santa barbara",
+  "ucd":"uc davis","uci":"uc irvine",
+};
+
+/* ── 2026 CONFERENCE CHAMPION TIMES (A Final winners, Feb–Mar 2026) ──── */
+// Used to anchor the "vs Conference Champion" reference in the scoring table.
+// Times in seconds. Source: official conference championship results.
+const CHAMP_2026={
+  "SEC":{
+    women:{
+      "50 Free":20.87,"100 Free":46.01,
+      "1650 Free":932.75,"100 Back":null,"200 Back":109.94,
+      "100 Breast":null,"200 Breast":null,
+      "100 Fly":null,"200 Fly":null,
+      "200 IM":113.90,"400 IM":null,
+    },
+    men:{
+      "50 Free":null,"100 Free":40.42,
+      "1650 Free":865.14,"100 Back":null,"200 Back":96.80,
+      "100 Breast":null,"200 Breast":108.94,
+      "100 Fly":43.06,"200 Fly":null,
+      "200 IM":100.53,"400 IM":215.75,
+    },
+  },
+  "Big Ten":{
+    women:{
+      "1650 Free":945.36,"500 Free":null,
+      "100 Breast":57.90,
+    },
+    men:{
+      "100 Free":41.81,"1650 Free":865.40,"500 Free":250.99,
+    },
+  },
+  "ACC":{
+    women:{
+      "50 Free":21.09,"100 Free":45.71,"200 Free":99.72,
+      "500 Free":273.78,"1650 Free":945.20,
+      "100 Back":48.38,"200 Back":null,
+      "100 Breast":null,"200 Breast":null,
+      "100 Fly":48.26,"200 Fly":111.60,
+      "200 IM":111.27,"400 IM":239.11,
+    },
+    men:{
+      "50 Free":18.63,"100 Free":null,"200 Free":91.05,
+      "500 Free":249.44,"1650 Free":872.68,
+      "100 Back":44.74,"200 Back":null,
+      "100 Breast":null,"200 Breast":null,
+      "100 Fly":null,"200 Fly":99.35,
+      "200 IM":100.39,"400 IM":218.58,
+    },
+  },
+  "Big 12":{
+    women:{
+      "500 Free":281.34,"200 Back":112.44,
+      "100 Fly":51.97,"100 Breast":null,"200 Breast":null,
+    },
+    men:{
+      "50 Free":18.46,"100 Free":40.67,"200 Free":91.24,
+      "100 Back":43.93,"200 Back":98.33,
+      "100 Fly":43.77,"200 Fly":97.70,
+      "200 Breast":111.92,
+    },
+  },
+};
+
+/* ── SCHOOLS ────────────────────────────────────────────────────────── */
+// All D1 programs — g:"b"=both, g:"w"=women's only, g:"m"=men's only
+// 2025-26 conference alignments. Women's-only flags based on known program cuts.
+const SCHOOLS=[
+  // SEC
+  {s:"Alabama",c:"SEC",g:"b"},{s:"Arkansas",c:"SEC",g:"w"},{s:"Auburn",c:"SEC",g:"b"},
+  {s:"Florida",c:"SEC",g:"b"},{s:"Georgia",c:"SEC",g:"b"},{s:"Kentucky",c:"SEC",g:"b"},
+  {s:"LSU",c:"SEC",g:"b"},{s:"Missouri",c:"SEC",g:"b"},{s:"South Carolina",c:"SEC",g:"b"},
+  {s:"Tennessee",c:"SEC",g:"b"},{s:"Texas",c:"SEC",g:"b"},{s:"Texas A&M",c:"SEC",g:"b"},{s:"Vanderbilt",c:"SEC",g:"b"},
+  // Big Ten (all sponsor both)
+  {s:"Illinois",c:"Big Ten",g:"b"},{s:"Indiana",c:"Big Ten",g:"b"},{s:"Iowa",c:"Big Ten",g:"b"},
+  {s:"Maryland",c:"Big Ten",g:"b"},{s:"Michigan",c:"Big Ten",g:"b"},{s:"Michigan State",c:"Big Ten",g:"b"},
+  {s:"Minnesota",c:"Big Ten",g:"b"},{s:"Nebraska",c:"Big Ten",g:"b"},{s:"Northwestern",c:"Big Ten",g:"b"},
+  {s:"Ohio State",c:"Big Ten",g:"b"},{s:"Oregon",c:"Big Ten",g:"b"},{s:"Penn State",c:"Big Ten",g:"b"},
+  {s:"Purdue",c:"Big Ten",g:"b"},{s:"Rutgers",c:"Big Ten",g:"b"},{s:"UCLA",c:"Big Ten",g:"b"},
+  {s:"USC",c:"Big Ten",g:"b"},{s:"Washington",c:"Big Ten",g:"b"},{s:"Wisconsin",c:"Big Ten",g:"b"},
+  // ACC (all sponsor both)
+  {s:"Boston College",c:"ACC",g:"b"},{s:"Cal",c:"ACC",g:"b"},{s:"Clemson",c:"ACC",g:"b"},
+  {s:"Duke",c:"ACC",g:"b"},{s:"Florida State",c:"ACC",g:"b"},{s:"Georgia Tech",c:"ACC",g:"b"},
+  {s:"Louisville",c:"ACC",g:"b"},{s:"Miami (FL)",c:"ACC",g:"b"},{s:"NC State",c:"ACC",g:"b"},
+  {s:"Notre Dame",c:"ACC",g:"b"},{s:"Pittsburgh",c:"ACC",g:"b"},{s:"SMU",c:"ACC",g:"b"},
+  {s:"Stanford",c:"ACC",g:"b"},{s:"Syracuse",c:"ACC",g:"b"},{s:"UNC",c:"ACC",g:"b"},
+  {s:"Virginia",c:"ACC",g:"b"},{s:"Virginia Tech",c:"ACC",g:"b"},{s:"Wake Forest",c:"ACC",g:"b"},
+  // Big 12
+  {s:"Arizona",c:"Big 12",g:"b"},{s:"Arizona State",c:"Big 12",g:"b"},{s:"Baylor",c:"Big 12",g:"b"},
+  {s:"BYU",c:"Big 12",g:"b"},{s:"Cincinnati",c:"Big 12",g:"b"},{s:"Colorado",c:"Big 12",g:"b"},
+  {s:"Houston",c:"Big 12",g:"b"},{s:"Iowa State",c:"Big 12",g:"w"},{s:"Kansas",c:"Big 12",g:"b"},
+  {s:"Kansas State",c:"Big 12",g:"b"},{s:"Oklahoma State",c:"Big 12",g:"b"},
+  {s:"TCU",c:"Big 12",g:"b"},{s:"Texas Tech",c:"Big 12",g:"b"},
+  {s:"UCF",c:"Big 12",g:"b"},{s:"Utah",c:"Big 12",g:"b"},{s:"West Virginia",c:"Big 12",g:"b"},
+  // Big West
+  {s:"Cal Poly",c:"Big West",g:"b"},{s:"Grand Canyon",c:"Big West",g:"b"},{s:"Hawaii",c:"Big West",g:"b"},
+  {s:"Long Beach State",c:"Big West",g:"w"},{s:"UC Davis",c:"Big West",g:"w"},
+  {s:"UC Irvine",c:"Big West",g:"b"},{s:"UC San Diego",c:"Big West",g:"b"},{s:"UC Santa Barbara",c:"Big West",g:"b"},
+  // American Athletic
+  {s:"Charlotte",c:"American",g:"w"},{s:"East Carolina",c:"American",g:"b"},
+  {s:"Florida Atlantic",c:"American",g:"w"},{s:"Memphis",c:"American",g:"b"},{s:"South Florida",c:"American",g:"b"},
+  {s:"Temple",c:"American",g:"b"},{s:"Tulane",c:"American",g:"b"},{s:"UAB",c:"American",g:"w"},{s:"UTSA",c:"American",g:"w"},
+  {s:"Wichita State",c:"American",g:"w"},
+  // Mountain West (no men's conference championship)
+  {s:"Air Force",c:"MWC",g:"b"},{s:"Colorado State",c:"MWC",g:"w"},{s:"Fresno State",c:"MWC",g:"w"},
+  {s:"Nevada",c:"MWC",g:"b"},{s:"New Mexico",c:"MWC",g:"w"},{s:"San Diego State",c:"MWC",g:"w"},
+  {s:"San Jose State",c:"MWC",g:"w"},{s:"UNLV",c:"MWC",g:"w"},{s:"Wyoming",c:"MWC",g:"b"},
+  // Ivy League (all sponsor both)
+  {s:"Brown",c:"Ivy",g:"b"},{s:"Columbia",c:"Ivy",g:"b"},{s:"Cornell",c:"Ivy",g:"b"},
+  {s:"Dartmouth",c:"Ivy",g:"b"},{s:"Harvard",c:"Ivy",g:"b"},{s:"Penn",c:"Ivy",g:"b"},
+  {s:"Princeton",c:"Ivy",g:"b"},{s:"Yale",c:"Ivy",g:"b"},
+  // Conference USA (mostly women's only)
+  {s:"FIU",c:"C-USA",g:"w"},{s:"Middle Tennessee",c:"C-USA",g:"w"},{s:"New Mexico State",c:"C-USA",g:"w"},
+  {s:"Sam Houston",c:"C-USA",g:"w"},{s:"UTEP",c:"C-USA",g:"w"},{s:"Western Kentucky",c:"C-USA",g:"w"},
+  // Southern Conference
+  {s:"Davidson",c:"SoCon",g:"b"},{s:"ETSU",c:"SoCon",g:"b"},{s:"Furman",c:"SoCon",g:"b"},
+  {s:"Mercer",c:"SoCon",g:"b"},{s:"Samford",c:"SoCon",g:"w"},
+  {s:"UNC Greensboro",c:"SoCon",g:"b"},{s:"VMI",c:"SoCon",g:"b"},
+  // Big East
+  {s:"Butler",c:"Big East",g:"b"},{s:"Georgetown",c:"Big East",g:"b"},{s:"Seton Hall",c:"Big East",g:"b"},
+  {s:"UConn",c:"Big East",g:"b"},{s:"Villanova",c:"Big East",g:"w"},{s:"Xavier",c:"Big East",g:"b"},
+  // MAC (no men's conference championship)
+  {s:"Akron",c:"MAC",g:"b"},{s:"Ball State",c:"MAC",g:"w"},{s:"Bowling Green",c:"MAC",g:"b"},
+  {s:"Buffalo",c:"MAC",g:"b"},{s:"Central Michigan",c:"MAC",g:"w"},{s:"Eastern Michigan",c:"MAC",g:"w"},
+  {s:"Kent State",c:"MAC",g:"w"},{s:"Miami (OH)",c:"MAC",g:"b"},{s:"NIU",c:"MAC",g:"w"},
+  {s:"Ohio",c:"MAC",g:"b"},{s:"Toledo",c:"MAC",g:"b"},{s:"Western Michigan",c:"MAC",g:"w"},
+  // WCC
+  {s:"Gonzaga",c:"WCC",g:"b"},{s:"Loyola Marymount",c:"WCC",g:"w"},{s:"Pacific",c:"WCC",g:"b"},
+  {s:"Pepperdine",c:"WCC",g:"b"},{s:"Portland",c:"WCC",g:"b"},{s:"San Diego",c:"WCC",g:"b"},
+  {s:"San Francisco",c:"WCC",g:"w"},{s:"Santa Clara",c:"WCC",g:"b"},{s:"Saint Mary's",c:"WCC",g:"w"},
+  // Atlantic 10
+  {s:"Duquesne",c:"A-10",g:"b"},{s:"Fordham",c:"A-10",g:"b"},{s:"GWU",c:"A-10",g:"b"},
+  {s:"La Salle",c:"A-10",g:"w"},{s:"Rhode Island",c:"A-10",g:"b"},{s:"Richmond",c:"A-10",g:"w"},
+  {s:"St. Bonaventure",c:"A-10",g:"w"},{s:"UMass",c:"A-10",g:"b"},{s:"VCU",c:"A-10",g:"w"},
+  // Patriot League (military academies + liberal arts — all have both)
+  {s:"American",c:"Patriot",g:"b"},{s:"Army",c:"Patriot",g:"b"},{s:"Boston University",c:"Patriot",g:"b"},
+  {s:"Bucknell",c:"Patriot",g:"b"},{s:"Colgate",c:"Patriot",g:"b"},{s:"Holy Cross",c:"Patriot",g:"b"},
+  {s:"Lafayette",c:"Patriot",g:"b"},{s:"Lehigh",c:"Patriot",g:"b"},{s:"Loyola MD",c:"Patriot",g:"b"},{s:"Navy",c:"Patriot",g:"b"},
+  // CAA
+  {s:"Delaware",c:"CAA",g:"b"},{s:"Drexel",c:"CAA",g:"b"},{s:"Elon",c:"CAA",g:"w"},
+  {s:"George Mason",c:"CAA",g:"w"},{s:"Hofstra",c:"CAA",g:"b"},{s:"James Madison",c:"CAA",g:"b"},
+  {s:"Monmouth",c:"CAA",g:"w"},{s:"NC Wilmington",c:"CAA",g:"b"},{s:"Northeastern",c:"CAA",g:"b"},
+  {s:"Stony Brook",c:"CAA",g:"b"},{s:"Towson",c:"CAA",g:"b"},{s:"William & Mary",c:"CAA",g:"b"},
+  // ASUN (most women's only)
+  {s:"Austin Peay",c:"ASUN",g:"w"},{s:"Eastern Kentucky",c:"ASUN",g:"w"},
+  {s:"Florida Gulf Coast",c:"ASUN",g:"w"},{s:"Jacksonville",c:"ASUN",g:"w"},
+  {s:"Kennesaw State",c:"ASUN",g:"w"},{s:"Liberty",c:"ASUN",g:"b"},
+  {s:"Lipscomb",c:"ASUN",g:"w"},{s:"North Florida",c:"ASUN",g:"w"},
+  {s:"Queens",c:"ASUN",g:"w"},{s:"Stetson",c:"ASUN",g:"w"},
+  // Missouri Valley
+  {s:"Evansville",c:"MVC",g:"b"},{s:"Illinois State",c:"MVC",g:"w"},{s:"Indiana State",c:"MVC",g:"b"},
+  {s:"Missouri State",c:"MVC",g:"w"},{s:"SIUE",c:"MVC",g:"b"},{s:"Southern Illinois",c:"MVC",g:"b"},
+  // America East
+  {s:"Albany",c:"AE",g:"b"},{s:"Binghamton",c:"AE",g:"b"},{s:"Hartford",c:"AE",g:"w"},
+  {s:"Maine",c:"AE",g:"b"},{s:"UMass Lowell",c:"AE",g:"w"},{s:"UNH",c:"AE",g:"b"},
+  {s:"UMBC",c:"AE",g:"b"},{s:"Vermont",c:"AE",g:"b"},
+  // Horizon League
+  {s:"Cleveland State",c:"Horizon",g:"b"},{s:"Detroit Mercy",c:"Horizon",g:"w"},
+  {s:"Green Bay",c:"Horizon",g:"w"},{s:"Milwaukee",c:"Horizon",g:"w"},
+  {s:"Oakland",c:"Horizon",g:"b"},{s:"Purdue Fort Wayne",c:"Horizon",g:"w"},
+  {s:"Wright State",c:"Horizon",g:"w"},{s:"Youngstown State",c:"Horizon",g:"w"},
+  // MAAC (most women's only)
+  {s:"Canisius",c:"MAAC",g:"b"},{s:"Fairfield",c:"MAAC",g:"w"},{s:"Iona",c:"MAAC",g:"w"},
+  {s:"Manhattan",c:"MAAC",g:"w"},{s:"Marist",c:"MAAC",g:"w"},{s:"Niagara",c:"MAAC",g:"w"},
+  {s:"Quinnipiac",c:"MAAC",g:"w"},{s:"Rider",c:"MAAC",g:"w"},{s:"Siena",c:"MAAC",g:"w"},
+  // Summit League
+  {s:"Denver",c:"Summit",g:"b"},{s:"Kansas City",c:"Summit",g:"w"},{s:"North Dakota",c:"Summit",g:"b"},
+  {s:"North Dakota State",c:"Summit",g:"w"},{s:"Oral Roberts",c:"Summit",g:"b"},
+  {s:"South Dakota State",c:"Summit",g:"w"},{s:"St. Thomas",c:"Summit",g:"w"},
+  // Big South
+  {s:"Campbell",c:"Big South",g:"w"},{s:"Gardner-Webb",c:"Big South",g:"w"},
+  {s:"High Point",c:"Big South",g:"b"},{s:"Presbyterian",c:"Big South",g:"w"},
+  {s:"UNC Asheville",c:"Big South",g:"b"},{s:"Winthrop",c:"Big South",g:"w"},
+  // NEC (all women's only)
+  {s:"Bryant",c:"NEC",g:"w"},{s:"LIU",c:"NEC",g:"w"},{s:"Merrimack",c:"NEC",g:"w"},
+  {s:"Sacred Heart",c:"NEC",g:"w"},{s:"Wagner",c:"NEC",g:"w"},
+  // Sun Belt
+  {s:"Appalachian State",c:"Sun Belt",g:"w"},{s:"South Alabama",c:"Sun Belt",g:"b"},
+];
+
+const ALL_EVENTS=["50 Free","100 Free","200 Free","500 Free","1650 Free","100 Back","200 Back",
+                  "100 Breast","200 Breast","100 Fly","200 Fly","200 IM","400 IM"];
+
+/* ── UTILS ──────────────────────────────────────────────────────────── */
+const fmtTime=s=>{
+  if(!s||isNaN(s))return"—";
+  if(s<60)return s.toFixed(2);
+  const m=Math.floor(s/60),r=s%60;
+  return`${m}:${r<10?"0"+r.toFixed(2):r.toFixed(2)}`;
+};
+const fmtDelta=d=>{
+  const a=Math.abs(d),sign=d<=0?"-":"+";
+  if(a<60)return sign+a.toFixed(2);
+  const m=Math.floor(a/60),s=a%60;
+  return sign+m+":"+(s<10?"0"+s.toFixed(2):s.toFixed(2));
+};
+const parseTimeStr=s=>{
+  if(s==null)return null;
+  const str=String(s).trim().replace(/[^\d:.]/g,"");
+  if(!str)return null;
+  const ci=str.indexOf(":");
+  if(ci!==-1){const m=parseInt(str.slice(0,ci)),sec=parseFloat(str.slice(ci+1));return(isNaN(m)||isNaN(sec))?null:m*60+sec;}
+  const v=parseFloat(str);return(isNaN(v)||v<=0)?null:v;
+};
+
+/* ── NATIONAL TIER ──────────────────────────────────────────────────── */
+const getTier=(event,time,gender)=>{
+  const b=(gender==="men"?MEN:WOMEN)[event];if(!b)return null;
+  if(b.A&&time<=b.A)return{t:"ncaaA",l:"NCAA A Cut",  c:"#ffe066",bg:"rgba(255,220,0,.18)",bd:"rgba(255,220,0,.55)"};
+  if(time<=b.B)     return{t:"ncaaB",l:"NCAA B Cut",  c:"#ffd700",bg:"rgba(255,215,0,.12)",bd:"rgba(255,215,0,.35)"};
+  if(time<=b.B*1.022)return{t:"top16",l:"Top 16 Natl.",c:"#d4d4d4",bg:"rgba(200,200,200,.10)",bd:"rgba(200,200,200,.30)"};
+  if(time<=b.B*1.045)return{t:"top24",l:"Top 24 Natl.",c:"#4fc3f7",bg:"rgba(79,195,247,.10)",bd:"rgba(79,195,247,.30)"};
+  return{t:"none",l:"Developing",c:"#4a6a8a",bg:"transparent",bd:"rgba(30,60,100,.3)"};
+};
+
+/* ── 2026 CHAMPION REFERENCE ────────────────────────────────────────── */
+const getChampTime=(event,confKey,gender)=>{
+  const g=gender==="men"?"men":"women";
+  return CHAMP_2026[confKey]?.[g]?.[event]??null;
+};
+
+/* ── 1650 FREE CHAMPION-ANCHORED TIER BOUNDARIES ────────────────────── */
+// NCAA B cut (976.80w / 884.14m) is ~44s slower than actual SEC champ, so
+// multiplier-based tiers are wildly miscalibrated for 1650. Instead, anchor
+// to each conference's known (or estimated) champion time and spread empirically.
+// Depth arrays: [champ→8th, 8th→16th, 16th→24th] in seconds.
+const CONF_1650_DEPTH={
+  "SEC":     {w:[26,15,18], m:[28,16,19]},
+  "Big Ten": {w:[26,15,18], m:[28,16,19]},
+  "ACC":     {w:[25,15,18], m:[27,16,19]},
+  "Big 12":  {w:[28,17,20], m:[30,17,21]},
+  "Ivy":     {w:[30,20,24], m:[32,20,24]},
+  "Big West":{w:[35,22,26], m:[37,22,26]},
+  "American":{w:[38,24,28], m:[40,24,28]},
+  "MWC":     {w:[40,24,28], m:[42,25,29]},
+  "C-USA":   {w:[40,24,28], m:[42,25,29]},
+  "SoCon":   {w:[42,26,30], m:[44,26,30]},
+  "Big East":{w:[40,24,28], m:[42,25,29]},
+  "MAC":     {w:[40,25,29], m:[43,25,30]},
+  "WCC":     {w:[42,26,30], m:[44,26,30]},
+  "A-10":    {w:[42,26,30], m:[44,26,30]},
+};
+const EST_1650_CHAMP={
+  "Big 12":  {w:960,m:878},"Ivy":{w:962,m:876},"Big West":{w:978,m:895},
+  "American":{w:992,m:910},"MWC":{w:999,m:918},"C-USA":{w:1006,m:924},
+  "SoCon":   {w:1010,m:930},"Big East":{w:1008,m:926},"MAC":{w:1012,m:932},
+  "WCC":     {w:1016,m:934},"A-10":{w:1018,m:936},"Patriot":{w:1022,m:940},
+  "CAA":     {w:1026,m:942},"ASUN":{w:1030,m:946},"MVC":{w:1033,m:948},
+  "AE":      {w:1036,m:950},"Horizon":{w:1040,m:953},"MAAC":{w:1044,m:957},
+  "Summit":  {w:1046,m:958},"Big South":{w:1050,m:962},"NEC":{w:1056,m:968},
+  "Sun Belt":{w:994,m:912},
+};
+const getConf1650Bounds=(ck,gender)=>{
+  const isMen=gender==="men",g=isMen?"m":"w";
+  const champ=getChampTime("1650 Free",ck,gender)||EST_1650_CHAMP[ck]?.[g]||(isMen?880:970);
+  const dKey=Object.keys(CONF_1650_DEPTH).find(k=>k===ck)||null;
+  const depth=dKey?CONF_1650_DEPTH[dKey]:{w:[42,26,30],m:[44,26,30]};
+  const[d8,d16,d24]=depth[g];
+  return{champ,aT:champ+d8,bT:champ+d8+d16,t24:champ+d8+d16+d24};
+};
+
+/* ── CONFERENCE TIER ────────────────────────────────────────────────── */
+// A Final (top 8): 20,17,16,15,14,13,12,11 pts
+// B Final (top 16): 9,7,6,5,4,3,2,1 pts  |  C Final (top 24): 1 pt each
+const getConfTier=(event,time,ck,gender)=>{
+  const b=(gender==="men"?MEN:WOMEN)[event],c=CONFS[ck];if(!b||!c)return null;
+  let aT,bT,t24;
+  if(event==="1650 Free"){const bd=getConf1650Bounds(ck,gender);aT=bd.aT;bT=bd.bT;t24=bd.t24;}
+  else{aT=b.B*c.aF;bT=b.B*c.bF;t24=b.B*c.t24;}
+  if(time<=aT) return{t:"aFinal",l:"A Final",aT,bT,t24,c:"#ffd700",bg:"rgba(255,215,0,.12)",bd:"rgba(255,215,0,.35)"};
+  if(time<=bT) return{t:"bFinal",l:"B Final",aT,bT,t24,c:"#d4d4d4",bg:"rgba(200,200,200,.10)",bd:"rgba(200,200,200,.30)"};
+  if(time<=t24)return{t:"cFinal",l:"C Final (Exhib.)",aT,bT,t24,c:"#4fc3f7",bg:"rgba(79,195,247,.10)",bd:"rgba(79,195,247,.30)"};
+  return{t:"none",l:"No Score",aT,bT,t24,c:"#4a6a8a",bg:"transparent",bd:"rgba(30,60,100,.3)"};
+};
+
+/* ── ORDINAL SUFFIX & SCORING ARRAYS ───────────────────────────────── */
+const ordSuffix=n=>n===1?"st":n===2?"nd":n===3?"rd":"th";
+const A_PTS=[20,17,16,15,14,13,12,11];
+const BC_PTS=[9,7,6,5,4,3,2,1];
+const getPointsFromPlace=place=>{
+  if(!place||place<1)return 0;
+  if(place<=8) return A_PTS[place-1];   // A Final
+  if(place<=16)return BC_PTS[place-9];  // B Final: 9,7,6,5,4,3,2,1
+  return 0; // C Final (17-24) = exhibition, no team points at most D1 conferences
+};
+
+/* ── ESTIMATED PLACEMENT ────────────────────────────────────────────── */
+// Interpolates within A/B/C finals; extrapolates beyond 24th.
+const estimatePlace=(event,time,ck,gender)=>{
+  if(!ck||!CONFS[ck])return null;
+  const b=(gender==="men"?MEN:WOMEN)[event];if(!b)return null;
+  let aT,bT,t24,champTime;
+  if(event==="1650 Free"){
+    const bd=getConf1650Bounds(ck,gender);
+    aT=bd.aT;bT=bd.bT;t24=bd.t24;champTime=bd.champ;
+  }else{
+    const c=CONFS[ck];
+    aT=b.B*c.aF;bT=b.B*c.bF;t24=b.B*c.t24;
+    champTime=getChampTime(event,ck,gender);
+  }
+  if(time<=aT){
+    if(champTime&&champTime<aT&&(aT-champTime)>0.01){
+      const frac=(time-champTime)/(aT-champTime);
+      return Math.max(1,Math.min(8,Math.round(1+frac*7)));
+    }
+    const low=aT*0.97;
+    return Math.max(1,Math.min(8,Math.round(1+Math.max(0,(time-low)/(aT-low))*7)));
+  }
+  if(time<=bT){
+    const range=bT-aT;
+    return range<0.01?9:Math.min(16,Math.round(9+((time-aT)/range)*7));
+  }
+  if(time<=t24){
+    const range=t24-bT;
+    return range<0.01?17:Math.min(24,Math.round(17+((time-bT)/range)*7));
+  }
+  const over=time-t24;
+  const spp=event==="1650 Free"?3:event.startsWith("500")?2:event.includes("400")?2.5:event.startsWith("200")?1:0.7;
+  return Math.round(25+over/spp);
+};
+
+/* ── SCORING / RANKING ──────────────────────────────────────────────── */
+// Score used to rank which events are most valuable for a given conference.
+// Higher score = better. Tiers: NCAA A > conf A Final > conf B Final > conf Invited > near B cut > rest
+const getEventScore=(event,time,confKey,gender)=>{
+  const bench=(gender==="men"?MEN:WOMEN)[event];if(!bench)return -999;
+  const{A:aCut,B:bCut}=bench;
+  if(confKey&&CONFS[confKey]){
+    let aFC,bFC,t24C;
+    if(event==="1650 Free"){
+      const bd=getConf1650Bounds(confKey,gender);
+      aFC=bd.aT;bFC=bd.bT;t24C=bd.t24;
+    }else{
+      const{aF,bF,t24}=CONFS[confKey];
+      aFC=bCut*aF;bFC=bCut*bF;t24C=bCut*t24;
+    }
+    if(time<=aCut) return 700+(aCut-time)/aCut*100;
+    if(time<=aFC)  return 600+(aFC-time)/aFC*100;
+    if(time<=bFC)  return 500+(bFC-time)/bFC*100;
+    if(time<=t24C) return 400+(t24C-time)/t24C*100;
+    if(time<=bCut) return 300+(bCut-time)/bCut*100;
+    return 200-(time-bCut)/bCut*100;
+  }
+  if(time<=aCut)        return 700+(aCut-time)/aCut*100;
+  if(time<=bCut)        return 600+(bCut-time)/bCut*100;
+  if(time<=bCut*1.022)  return 500+(bCut*1.022-time)/bCut*100;
+  if(time<=bCut*1.045)  return 400+(bCut*1.045-time)/bCut*100;
+  return 300-(time-bCut*1.045)/bCut*100;
+};
+const selectBest3=(allPBs,confKey,gender)=>{
+  if(!allPBs?.length)return[];
+  return[...allPBs]
+    .map(pb=>({...pb,score:getEventScore(pb.event,pb.time,confKey,gender)}))
+    .sort((a,b)=>b.score-a.score).slice(0,3);
+};
+
+/* ── PASTE TEXT PARSER ──────────────────────────────────────────────── */
+// Parses raw text from Ctrl+A → Ctrl+C on a SwimCloud swimmer profile
+function parsePastedText(raw){
+  const text=raw.replace(/\r\n/g,"\n").replace(/\r/g,"\n").replace(/\t/g,"  ");
+
+  // ── Name / Team extraction ──────────────────────────────────────────
+  // Page-chrome words that must never be parsed as swimmer name or team
+  const SKIP=/^(best|times?|scy|lcm|scm|short|long|event|stroke|course|date|place|meet|season|swimmer|search|home|news|swimcloud|swim\s*cloud|log\s*in|sign\s*up|register|rankings?|results?|records?|profile|settings?|dashboard|menu|navigation|loading|cookie|privacy|terms|follow|share|report|edit|update|verify|coaches?|view\s*all|see\s*all|all\s*time|personal\s*best|top\s*times|image|photo|picture|avatar|upload|add\b|click\b|tap\b|open\b|download|bio\b|about\b|stats\b|splits?|relay|stroke\s*rate|reaction)/i;
+  // A swimmer name looks like 2-4 words composed only of letters, hyphens, apostrophes, dots
+  const looksLikeName=s=>{ const w=s.trim().split(/\s+/); return w.length>=2&&w.length<=4&&w.every(x=>/^[A-Za-zÀ-ÖØ-öø-ÿ\-'.]+$/.test(x)); };
+
+  let name=null,team=null;
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean);
+  for(let i=0;i<Math.min(25,lines.length);i++){
+    const l=lines[i];
+    // Strip leading punctuation/symbols before SKIP test
+    const lClean=l.replace(/^[^A-Za-z]+/,"");
+    if(!name&&looksLikeName(l)&&!SKIP.test(lClean)&&!/\d/.test(l)){
+      name=l;continue;
+    }
+    if(name&&!team){
+      if(/\d{1,2}:\d{2}|\d{1,2}\.\d{2}/.test(l))continue; // skip lines containing times
+      if(SKIP.test(lClean))continue;
+      if(/^\d/.test(l))continue;
+      const t=l.replace(/\s*[·|•].*$/,"").trim();
+      if(t&&t!==name&&t.length>2&&t.length<90)team=t;
+    }
+  }
+
+  // ── Section splitting ───────────────────────────────────────────────
+  // Broad patterns: handles "SCY", "Short Course Yards", "Short Course (Yards)", "Yards", etc.
+  const scyIdx=text.search(/\bSCY\b|\bShort[\s\-]Course[\s\-]*(?:Yards?)?\b|\bYards\b/i);
+  const lcmIdx=text.search(/\bLCM\b|\bLong[\s\-]Course[\s\-]*(?:Meters?)?\b|\bMeters\b/i);
+  const scmIdx=text.search(/\bSCM\b|\bShort[\s\-]Course[\s\-]*Meters?\b/i);
+
+  let scySection="",lcmSection="";
+  if(scyIdx>=0&&lcmIdx>=0){
+    if(scyIdx<lcmIdx){
+      scySection=text.slice(scyIdx,lcmIdx);
+      lcmSection=text.slice(lcmIdx,scmIdx>lcmIdx?scmIdx:undefined);
+    }else{
+      lcmSection=text.slice(lcmIdx,scyIdx);
+      scySection=text.slice(scyIdx,scmIdx>scyIdx?scmIdx:undefined);
+    }
+  }else if(scyIdx>=0){scySection=text.slice(scyIdx);}
+  else if(lcmIdx>=0){lcmSection=text.slice(lcmIdx);}
+  else{scySection=text;}
+
+  const EVENT_PATTERNS=[
+    // Order matters: longer/more-specific patterns first to avoid 50 Free matching inside 1500 Free
+    ["400 IM",    /\b400\s*(?:Y\s*)?(?:IM|Individual\s+Medley)\b/i],
+    ["200 IM",    /\b200\s*(?:Y\s*)?(?:IM|Individual\s+Medley)\b/i],
+    ["1650 Free", /\b(?:1650\s*(?:Y\s*)?Free(?:style)?|1500\s*(?:M\s*)?Free(?:style)?|\bMile\b)\b/i],
+    ["500 Free",  /\b500\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["200 Free",  /\b200\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["100 Free",  /\b100\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["50 Free",   /\b50\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["200 Back",  /\b200\s*(?:Y\s*)?Back(?:stroke)?\b/i],
+    ["100 Back",  /\b100\s*(?:Y\s*)?Back(?:stroke)?\b/i],
+    ["200 Breast",/\b200\s*(?:Y\s*)?Breast(?:stroke)?\b/i],
+    ["100 Breast",/\b100\s*(?:Y\s*)?Breast(?:stroke)?\b/i],
+    ["200 Fly",   /\b200\s*(?:Y\s*)?(?:Fly|Butterfly)\b/i],
+    ["100 Fly",   /\b100\s*(?:Y\s*)?(?:Fly|Butterfly)\b/i],
+  ];
+  const TIME_RE=/(\d{1,2}:)?\d{1,2}\.\d{2}/g;
+
+  // ── Smart window parser ─────────────────────────────────────────────
+  // For each event pattern, find its match position in the section text.
+  // Build a "window" starting RIGHT AFTER the event name and ending just
+  // before the next event name appears — then take the first valid time
+  // in that window. This correctly handles:
+  //   • event + time on the same line ("100 Free  46.23")
+  //   • event on one line, time on the next
+  //   • collapsed single-line tables
+  const extractFromSection=(section,isLcm=false)=>{
+    const found=new Map();
+    const ranges=isLcm?EV_RANGE_LCM:EV_RANGE;
+
+    // Use course-specific pattern for 1650 Free to prevent cross-contamination:
+    // SCY section → only match "1650 Free/Freestyle" (not 1500m LCM)
+    // LCM section → only match "1500 Free/Freestyle" (maps to 1650 SCY equivalent)
+    const patterns=EVENT_PATTERNS.map(([ev,re])=>ev!=="1650 Free"?[ev,re]:[ev,
+      isLcm?/\b(?:1500\s*(?:M\s*)?Free(?:style)?|1650\s*(?:M\s*)?Free(?:style)?)\b/i
+           :/\b1650\s*(?:Y\s*)?Free(?:style)?\b/i]);
+
+    for(const [ev,re] of patterns){
+      // Find first occurrence of this event in the section text
+      const m=section.match(re);
+      if(!m)continue;
+
+      // The search window starts right after the event name
+      const windowStart=m.index+m[0].length;
+
+      // Find where the next event name begins (to cap the window)
+      let windowEnd=Math.min(windowStart+500, section.length);
+      for(const [ev2,re2] of patterns){
+        if(ev2===ev)continue;
+        const m2=section.slice(windowStart).match(re2);
+        if(m2){
+          const abs=windowStart+m2.index;
+          if(abs>windowStart&&abs<windowEnd)windowEnd=abs;
+        }
+      }
+
+      const window=section.slice(windowStart,windowEnd);
+      const times=[...window.matchAll(new RegExp(TIME_RE.source,"g"))];
+      const[lo,hi]=ranges[ev]||[5,700];
+      for(const tm of times){
+        const secs=parseTimeStr(tm[0]);
+        if(secs&&secs>=lo&&secs<=hi){found.set(ev,secs);break;}
+      }
+    }
+
+    return [...found.entries()].map(([event,time])=>({event,time}));
+  };
+
+  let scyPBs=extractFromSection(scySection,false).map(p=>({...p,course:"scy"}));
+  let lcmPBs=extractFromSection(lcmSection,true).map(p=>({...p,course:"lcm"}));
+
+  // ── Inline course extraction (fallback for table-style SwimCloud pages) ──
+  // If no section headers were found and the text has lines with SCY/LCM inline
+  // (e.g., "100 Free  46.23  SCY  ..."), extract them per-line.
+  if(scyIdx<0&&lcmIdx<0&&scySection===text){
+    const inlineSCY=new Map(), inlineLCM=new Map();
+    const SCY_LINE=/\bSCY\b|\bYards\b/i, LCM_LINE=/\bLCM\b|\bMeters\b/i;
+    const textLines=text.split('\n');
+    for(const [ev,re] of EVENT_PATTERNS){
+      for(const line of textLines){
+        const m=line.match(re);
+        if(!m)continue;
+        const after=line.slice(m.index+m[0].length);
+        const before=line.slice(0,m.index);
+        const context=before+' '+after; // rest of the line
+        const times=[...context.matchAll(new RegExp(TIME_RE.source,'g'))];
+        const[lo,hi]=EV_RANGE[ev]||[5,700];
+        for(const tm of times){
+          const secs=parseTimeStr(tm[0]);
+          if(!secs||secs<lo||secs>hi)continue;
+          // Also check LCM range if SCY range miss
+          const isSCYLine=SCY_LINE.test(line);
+          const isLCMLine=LCM_LINE.test(line);
+          if(isSCYLine&&!inlineSCY.has(ev)) inlineSCY.set(ev,{event:ev,time:secs,course:"scy"});
+          else if(isLCMLine&&!inlineLCM.has(ev)) inlineLCM.set(ev,{event:ev,time:secs,course:"lcm"});
+          break;
+        }
+      }
+    }
+    if(inlineSCY.size>0||inlineLCM.size>0){
+      // Merge with generic extracted times for events not found inline
+      const scyEvs=new Set(inlineSCY.keys()), lcmEvs=new Set(inlineLCM.keys());
+      // For events found in both inline buckets, keep both
+      scyPBs=[...inlineSCY.values(),...scyPBs.filter(p=>!scyEvs.has(p.event)&&!lcmEvs.has(p.event))];
+      lcmPBs=[...inlineLCM.values(),...lcmPBs.filter(p=>!lcmEvs.has(p.event))];
+    }
+  }
+
+  // Auto-detect: if no section headers were found (scySection===text) AND all times look
+  // like they could be LCM (i.e. fall outside the SCY range but inside the LCM range),
+  // flag them so the UI can warn the user.
+  let courseGuess="scy";
+  if(scyIdx<0&&lcmIdx<0&&scyPBs.length>0){
+    const outOfScyRange=scyPBs.filter(p=>{
+      const[lo]=EV_RANGE[p.event]||[0,9999];
+      const f=LCM_FACTORS[p.event]||0.885;
+      return p.time<lo*0.98; // time is suspiciously fast for SCY — likely an LCM time
+    });
+    if(outOfScyRange.length>=Math.ceil(scyPBs.length/2)) courseGuess="lcm";
+  }
+
+  return{name,team,scyPBs,lcmPBs,courseGuess};
+}
+
+/* ── SIMPLE FORMAT PARSER (Times-Only paste) ────────────────────────── */
+// Accepts lines like:  "100 Free 46.23"  or  "100 Free: 1:43.45"
+// Also handles bookmarklet output: "First Last\n\nSCY\n100 Free 46.23\n..."
+// Name is auto-extracted from the first non-empty, non-event line.
+function parseSimpleFormat(raw){
+  // Name detection helper (reuse same heuristic as parsePastedText)
+  const looksLikeName=s=>{const w=s.trim().split(/\s+/);return w.length>=2&&w.length<=4&&w.every(x=>/^[A-Za-zÀ-ÖØ-öø-ÿ\-'.]+$/.test(x));};
+  const SKIP_NAME=/^(best|times?|scy|lcm|scm|short|long|event|stroke|free|back|breast|fly|medley|IM|\d)/i;
+  const lines0=raw.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n").map(l=>l.trim()).filter(Boolean);
+  let parsedName=null;
+  for(let i=0;i<Math.min(5,lines0.length);i++){
+    const l=lines0[i];
+    if(!SKIP_NAME.test(l)&&looksLikeName(l)&&!/\d/.test(l)){parsedName=l;break;}
+  }
+
+  const EVENT_PATTERNS=[
+    ["400 IM",    /\b400\s*(?:Y\s*)?(?:IM|Individual\s+Medley)\b/i],
+    ["200 IM",    /\b200\s*(?:Y\s*)?(?:IM|Individual\s+Medley)\b/i],
+    ["1650 Free", /\b(?:1650\s*(?:Y\s*)?Free(?:style)?|1500\s*(?:M\s*)?Free(?:style)?|\bMile\b)\b/i],
+    ["500 Free",  /\b500\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["200 Free",  /\b200\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["100 Free",  /\b100\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["50 Free",   /\b50\s*(?:Y\s*)?Free(?:style)?\b/i],
+    ["200 Back",  /\b200\s*(?:Y\s*)?Back(?:stroke)?\b/i],
+    ["100 Back",  /\b100\s*(?:Y\s*)?Back(?:stroke)?\b/i],
+    ["200 Breast",/\b200\s*(?:Y\s*)?Breast(?:stroke)?\b/i],
+    ["100 Breast",/\b100\s*(?:Y\s*)?Breast(?:stroke)?\b/i],
+    ["200 Fly",   /\b200\s*(?:Y\s*)?(?:Fly|Butterfly)\b/i],
+    ["100 Fly",   /\b100\s*(?:Y\s*)?(?:Fly|Butterfly)\b/i],
+  ];
+  const TIME_RE=/(\d{1,2}:)?\d{1,2}\.\d{2}/g;
+  const found=new Map();
+  const lines=raw.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n").map(l=>l.trim()).filter(Boolean);
+  for(const line of lines){
+    for(const [ev,re] of EVENT_PATTERNS){
+      if(found.has(ev))continue;
+      const m=line.match(re);
+      if(!m)continue;
+      const after=line.slice(m.index+m[0].length);
+      const times=[...after.matchAll(new RegExp(TIME_RE.source,"g"))];
+      const[lo,hi]=EV_RANGE[ev]||[5,700];
+      for(const tm of times){
+        const secs=parseTimeStr(tm[0]);
+        if(secs&&secs>=lo&&secs<=hi){found.set(ev,secs);break;}
+      }
+    }
+  }
+  // Auto-classify each parsed time as SCY or LCM based on plausible ranges.
+  // If a time falls clearly within the LCM range but not the SCY range → treat as LCM.
+  const scyOut=[],lcmOut=[];
+  [...found.entries()].forEach(([event,time])=>{
+    const[scyLo,scyHi]=EV_RANGE[event]||[5,700];
+    const factor=LCM_FACTORS[event]||0.885;
+    const lcmLo=scyLo/factor, lcmHi=scyHi/factor;
+    // Time clearly below SCY minimum but within LCM range → it's an LCM time
+    if(time<scyLo*0.985 && time>=lcmLo && time<=lcmHi){
+      lcmOut.push({event,time,course:"lcm"});
+    }else{
+      scyOut.push({event,time,course:"scy"});
+    }
+  });
+  return{name:parsedName,team:null,scyPBs:scyOut,lcmPBs:lcmOut};
+}
+
+/* ── SCHOOL DROPDOWN ────────────────────────────────────────────────── */
+function SchoolDrop({value,onChange,gender}){
+  const[open,setOpen]=useState(false);
+  const[pos,setPos]=useState({top:0,left:0,width:300});
+  const[q,setQ]=useState("");
+  const btnRef=useRef(),dropRef=useRef(),inputRef=useRef();
+  const openDrop=()=>{
+    const r=btnRef.current.getBoundingClientRect();
+    setPos({top:r.bottom+6,left:r.left,width:r.width});
+    setOpen(true);
+  };
+  useEffect(()=>{
+    if(!open)return;
+    setTimeout(()=>inputRef.current?.focus(),25);
+    const h=e=>{if(btnRef.current?.contains(e.target)||dropRef.current?.contains(e.target))return;setOpen(false);};
+    document.addEventListener("mousedown",h);
+    return()=>document.removeEventListener("mousedown",h);
+  },[open]);
+  const filtered=useMemo(()=>{
+    const lq=q.toLowerCase().trim();
+    const mapped=lq?(ABBR[lq]||""):""; // resolve abbreviation → school name fragment
+    const gMatch=s=>s.g==="b"||(gender==="women"&&s.g==="w")||(gender==="men"&&s.g==="m");
+    const arr=lq?SCHOOLS.filter(s=>{
+      if(!gMatch(s))return false;
+      const sn=s.s.toLowerCase(),sc=s.c.toLowerCase();
+      return sn.includes(lq)||sc.includes(lq)||(mapped&&sn.includes(mapped));
+    }):SCHOOLS.filter(gMatch);
+    const g={};arr.forEach(s=>{if(!g[s.c])g[s.c]=[];g[s.c].push(s);});
+    return CORD.filter(c=>g[c]).map(c=>({conf:c,schools:g[c]}));
+  },[q,gender]);
+  const sel=value?SCHOOLS.find(s=>s.s===value):null;
+  const portal=open?ReactDOM.createPortal(
+    <div ref={dropRef} style={{position:"fixed",top:pos.top,left:pos.left,width:pos.width,
+      background:"#163255",border:"1.5px solid rgba(0,196,255,.3)",borderRadius:12,
+      zIndex:999999,boxShadow:"0 12px 40px rgba(0,0,0,.65)",overflow:"hidden"}}>
+      <div style={{padding:"10px 10px 5px"}}>
+        <div style={{position:"relative"}}>
+          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)}
+            placeholder="Search school or conference…"
+            onKeyDown={e=>e.key==="Escape"&&setOpen(false)}
+            style={{width:"100%",background:"rgba(10,25,52,.9)",border:"1px solid rgba(26,60,100,.6)",
+            borderRadius:8,color:"#e8f4ff",fontSize:13,padding:"8px 30px 8px 11px",outline:"none",fontFamily:"inherit"}}/>
+          <span style={{position:"absolute",right:9,top:"50%",transform:"translateY(-50%)",color:"#3d6e9a",pointerEvents:"none"}}><Search size={12}/></span>
+        </div>
+      </div>
+      <div style={{maxHeight:280,overflowY:"auto",padding:"0 5px 8px"}}>
+        {filtered.length===0&&<div style={{padding:20,textAlign:"center",color:"#3d6e9a",fontSize:13}}>No schools found</div>}
+        {filtered.map(({conf,schools})=>(
+          <div key={conf}>
+            <div style={{fontSize:9,fontWeight:800,letterSpacing:"1.5px",textTransform:"uppercase",color:"#2a5a90",padding:"8px 8px 3px"}}>{CONFS[conf]?.f||conf}</div>
+            {schools.map(s=>(
+              <button key={s.s} onClick={()=>{onChange(s.s);setOpen(false);setQ("");}}
+                style={{width:"100%",textAlign:"left",background:value===s.s?"rgba(0,136,204,.18)":"transparent",
+                  border:"none",borderRadius:7,color:value===s.s?"#00c4ff":"#8ba4c0",fontSize:13,padding:"8px 10px",cursor:"pointer",fontFamily:"inherit"}}
+                onMouseEnter={e=>e.currentTarget.style.background="rgba(0,100,180,.2)"}
+                onMouseLeave={e=>e.currentTarget.style.background=value===s.s?"rgba(0,136,204,.18)":"transparent"}>
+                {s.s}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>,document.body
+  ):null;
+  return(
+    <div>
+      <div style={{position:"relative"}}>
+        <button ref={btnRef} onClick={openDrop} style={{width:"100%",background:"rgba(5,20,40,.9)",
+          border:`1.5px solid ${open?"rgba(0,196,255,.65)":"rgba(26,80,140,.7)"}`,
+          borderRadius:10,color:sel?"#e8f4ff":"#4a7aaa",fontSize:14,
+          padding:"11px 38px 11px 14px",textAlign:"left",cursor:"pointer",
+          boxShadow:open?"0 0 0 3px rgba(0,196,255,.12)":"none",transition:"all .2s",fontFamily:"inherit"}}>
+          {sel?(<span style={{display:"flex",alignItems:"center",gap:8}}>
+            <span>{sel.s}</span>
+            <span style={{fontSize:10,fontWeight:700,background:"rgba(0,136,204,.2)",border:"1px solid rgba(0,136,204,.3)",
+              color:"#5ab8dc",padding:"2px 7px",borderRadius:10,letterSpacing:".6px"}}>{sel.c}</span>
+          </span>):"Select your school…"}
+          <span style={{position:"absolute",right:11,top:"50%",transform:"translateY(-50%)",color:"#4a7aaa",pointerEvents:"none"}}><Chev size={15}/></span>
+        </button>
+        {value&&<button onClick={e=>{e.stopPropagation();onChange(null);setQ("");}}
+          style={{position:"absolute",right:34,top:"50%",transform:"translateY(-50%)",
+          background:"none",border:"none",cursor:"pointer",color:"#4a7aaa",padding:2}}><X size={12}/></button>}
+      </div>
+      {portal}
+    </div>
+  );
+}
+
+/* ── RECRUIT RADAR LOGO COMPONENT ───────────────────────────────────── */
+function RRLogo({size=36}){
+  return(
+    <div style={{width:size,height:size,background:"linear-gradient(135deg,#0077bb,#00aadd)",borderRadius:size*.25,
+      display:"flex",alignItems:"center",justifyContent:"center",
+      boxShadow:"0 0 14px rgba(0,170,220,.4)",flexShrink:0}}>
+      <Star size={size*.5} color="#fff"/>
+    </div>
+  );
+}
+
+/* ── EDITABLE TIME CELL ─────────────────────────────────────────────── */
+// Click a time to edit it, press Enter (or Tab/blur) to commit.
+// Escape cancels. Shows a pencil cursor hint on hover.
+function EditableTime({value,onCommit,overridden=false}){
+  const[editing,setEditing]=useState(false);
+  const[draft,setDraft]=useState("");
+  const inputRef=useRef();
+
+  const startEdit=()=>{
+    setDraft(fmtTime(value));
+    setEditing(true);
+  };
+  const commit=()=>{
+    const secs=parseTimeStr(draft);
+    if(secs&&secs>0)onCommit(draft);
+    setEditing(false);
+  };
+  const cancel=()=>setEditing(false);
+
+  useEffect(()=>{if(editing)inputRef.current?.select();},[editing]);
+
+  if(editing){
+    return(
+      <input
+        ref={inputRef}
+        value={draft}
+        onChange={e=>setDraft(e.target.value)}
+        onKeyDown={e=>{
+          if(e.key==="Enter"){e.preventDefault();commit();}
+          if(e.key==="Escape"){e.preventDefault();cancel();}
+        }}
+        onBlur={commit}
+        style={{width:82,textAlign:"right",fontFamily:"monospace",fontWeight:700,fontSize:15,
+          background:"rgba(0,40,90,.7)",border:"1.5px solid rgba(0,196,255,.7)",
+          borderRadius:6,color:"#e8f4ff",padding:"2px 6px",outline:"none",
+          boxShadow:"0 0 0 3px rgba(0,196,255,.15)"}}
+      />
+    );
+  }
+  return(
+    <span
+      onClick={startEdit}
+      title="Click to edit"
+      style={{cursor:"text",display:"inline-flex",alignItems:"center",gap:4,
+        borderBottom:overridden?"1.5px solid rgba(0,196,255,.5)":"1px dashed transparent",
+        paddingBottom:1,transition:"border-color .15s"}}
+      onMouseEnter={e=>e.currentTarget.style.borderBottomColor=overridden?"rgba(0,196,255,.7)":"rgba(100,160,220,.4)"}
+      onMouseLeave={e=>e.currentTarget.style.borderBottomColor=overridden?"rgba(0,196,255,.5)":"transparent"}>
+      {fmtTime(value)}
+      {overridden&&<span style={{fontSize:8,color:"#00c4ff",letterSpacing:".5px",fontFamily:"sans-serif",fontWeight:700}}>✎</span>}
+    </span>
+  );
+}
+
+/* ── MAIN APP ────────────────────────────────────────────────────────── */
+function App(){
+  const[gender,   setGender]  =useState("women");
+  const[school,   setSchool]  =useState(null);
+  const[recType,  setRecType] =useState("hs");
+  const[crystal,  setCrystal] =useState(false);
+  const[elig,     setElig]    =useState("2");
+
+  // Paste state
+  const[pasteText,  setPasteText]  =useState("");
+  const[pasteFocus, setPasteFocus] =useState(false);
+  const[parseError, setParseError] =useState(false);
+  const[simpleFocus,setSimpleFocus]=useState(false);
+  const[simpleText, setSimpleText] =useState("");
+  const[manualName, setManualName] =useState("");
+  const[lcmWarning, setLcmWarning]  =useState(false);  // auto-detected likely-LCM paste
+
+  // URL fetch state
+  const[linkText,    setLinkText]    =useState("");
+  const[linkLoading, setLinkLoading] =useState(false);
+  const[linkError,   setLinkError]   =useState(false);
+
+  // Recruit database (localStorage)
+  const[recruits,    setRecruits]    =useState(()=>{try{return JSON.parse(localStorage.getItem("rr_recruits")||"[]");}catch{return[];}});
+  const[showDB,      setShowDB]      =useState(false);
+  const[savedFlash,  setSavedFlash]  =useState(false);
+
+  // Swimmer data
+  const[swimmerData,setSwimmerData]=useState(null);
+  const[showAll,    setShowAll]    =useState(false);
+  const[timeOverrides,setTimeOverrides]=useState(new Map()); // event → manually edited seconds
+
+  const pasteRef=useRef();
+  const confKey =school?SCHOOLS.find(s=>s.s===school)?.c:null;
+  const confData=confKey?CONFS[confKey]:null;
+
+  // Reset manual overrides whenever a new swimmer is loaded
+  useEffect(()=>{ setTimeOverrides(new Map()); },[swimmerData]);
+
+  // Update a single event's time manually
+  const updateTime=useCallback((event,newTimeStr)=>{
+    const secs=parseTimeStr(newTimeStr);
+    if(!secs||secs<=0)return;
+    setTimeOverrides(prev=>{const n=new Map(prev);n.set(event,secs);return n;});
+  },[]);
+
+  // All PBs: per-event, use the faster of SCY or converted LCM, then apply any manual overrides
+  const allPBs=useMemo(()=>{
+    if(!swimmerData)return[];
+    const{scyPBs=[],lcmPBs=[]}=swimmerData;
+    const map=new Map();
+    // Seed with all SCY times
+    scyPBs.forEach(pb=>map.set(pb.event,{...pb}));
+    // For each LCM time, convert and keep only if faster than existing SCY (or no SCY exists)
+    lcmPBs.forEach(pb=>{
+      const factor=LCM_FACTORS[pb.event]||0.885;
+      const converted=parseFloat((pb.time*factor).toFixed(2));
+      const existing=map.get(pb.event);
+      if(!existing||converted<existing.time){
+        map.set(pb.event,{...pb,time:converted,originalTime:pb.time,course:"scy",converted:true});
+      }
+    });
+    // Apply manual time overrides
+    const result=[...map.values()];
+    return result.map(pb=>timeOverrides.has(pb.event)
+      ?{...pb,time:timeOverrides.get(pb.event),overridden:true}
+      :pb);
+  },[swimmerData,timeOverrides]);
+
+  // When Crystal Ball is on, rank using projected times so the correct top-3 events are selected.
+  // After selection, restore the actual times so the SCY Best column stays accurate.
+  const rankPBs=useMemo(()=>
+    crystal&&recType==="hs"
+      ? allPBs.map(pb=>({...pb,_actual:pb.time,time:parseFloat((pb.time*0.99).toFixed(2))}))
+      : allPBs,
+    [allPBs,crystal,recType]);
+
+  const top3=useMemo(()=>
+    selectBest3(rankPBs,confKey,gender)
+      .map(pb=>({...pb,time:pb._actual??pb.time})), // restore actual time after ranking
+    [rankPBs,confKey,gender]);
+
+  const sortedAll=useMemo(()=>
+    [...rankPBs]
+      .sort((a,b)=>getEventScore(b.event,b.time,confKey,gender)-getEventScore(a.event,a.time,confKey,gender))
+      .map(pb=>({...pb,time:pb._actual??pb.time})), // restore actual times for display
+    [rankPBs,confKey,gender]);
+
+  const displayPBs=useMemo(()=>top3.map(pb=>({...pb,
+    displayTime:crystal&&recType==="hs"?parseFloat((pb.time*.99).toFixed(2)):pb.time,
+  })),[top3,crystal,recType]);
+
+  // Exact conference points based on estimated placement
+  const totalPts=useMemo(()=>!confKey?0:displayPBs.reduce((sum,{event,displayTime})=>{
+    const place=estimatePlace(event,displayTime,confKey,gender);
+    return sum+getPointsFromPlace(place);
+  },0),[confKey,displayPBs,gender]);
+
+  const swimmerName =manualName.trim()||swimmerData?.name||"Swimmer";
+  const swimmerTeam =swimmerData?.team||"";
+  const hasConverted=allPBs.some(p=>p.converted);
+
+  // ── SwimCloud URL fetch (defined before paste handlers that call it) ──
+  const handleUrlFetch=useCallback(async(rawUrl)=>{
+    let url=rawUrl.trim();
+    if(!url)return;
+    if(!/^https?:\/\//.test(url))url='https://'+url;
+    setLinkLoading(true);setLinkError(false);
+    try{
+      const proxies=[
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+      ];
+      let html=null;
+      for(const proxy of proxies){
+        try{
+          const res=await fetch(proxy,{signal:AbortSignal.timeout(9000)});
+          if(res.ok){html=await res.text();break;}
+        }catch{}
+      }
+      if(!html)throw new Error('proxies failed');
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      ['script','style','noscript','nav','footer','header'].forEach(tag=>
+        doc.querySelectorAll(tag).forEach(el=>el.remove()));
+      const walk=(node)=>{
+        if(node.nodeType===3)return node.textContent;
+        const tag=node.tagName?.toLowerCase();
+        const block=['div','p','tr','li','h1','h2','h3','h4','td','br','section','article','main'].includes(tag);
+        const children=[...node.childNodes].map(walk).join('');
+        return block?'\n'+children+'\n':children;
+      };
+      const text=walk(doc.body).replace(/\n{3,}/g,'\n\n').trim();
+      const result=parsePastedText(text);
+      if(result.scyPBs.length>0||result.lcmPBs.length>0){
+        setSwimmerData({name:result.name||'Swimmer',team:result.team||'',scyPBs:result.scyPBs,lcmPBs:result.lcmPBs});
+        if(result.name)setManualName(result.name);
+        setLcmWarning(result.courseGuess==='lcm');
+        setLinkText('');setShowAll(false);setLinkLoading(false);return;
+      }
+      setLinkError(true);
+    }catch{setLinkError(true);}
+    setLinkLoading(false);
+  },[]);
+
+  // ── Paste handler (fires on Ctrl+V) ──
+  const handlePaste=useCallback((e)=>{
+    const text=(e.clipboardData?.getData("text")||"").trim();
+    if(!text)return;
+    e.preventDefault();
+    // If it looks like a SwimCloud URL, route to URL fetch instead
+    if(/swimcloud\.com\/swimmer\/\d+/i.test(text)){
+      setLinkText(text);
+      handleUrlFetch(text);
+      return;
+    }
+    setPasteText(text);
+    setParseError(false);
+    const result=parsePastedText(text);
+    if(result.scyPBs.length>0||result.lcmPBs.length>0){
+      setSwimmerData({name:result.name||"Swimmer",team:result.team||"",scyPBs:result.scyPBs,lcmPBs:result.lcmPBs});
+      if(result.name)setManualName(result.name); // auto-fill name field
+      setPasteText("");setShowAll(false);setParseError(false);
+      setLcmWarning(result.courseGuess==="lcm");
+    }else{setParseError(true);setLcmWarning(false);}
+  },[handleUrlFetch]);
+
+  // Also parse on textarea change (fallback for non-paste input)
+  const handleTextChange=useCallback((e)=>{
+    const text=e.target.value;
+    setPasteText(text);setParseError(false);
+    // Detect if user typed/pasted a SwimCloud URL
+    if(/swimcloud\.com\/swimmer\/\d+/i.test(text.trim())){
+      setLinkText(text.trim());
+      handleUrlFetch(text.trim());
+      setPasteText("");return;
+    }
+    if(text.length>50){
+      const result=parsePastedText(text);
+      if(result.scyPBs.length>0||result.lcmPBs.length>0){
+        setSwimmerData({name:result.name||"Swimmer",team:result.team||"",scyPBs:result.scyPBs,lcmPBs:result.lcmPBs});
+        if(result.name)setManualName(result.name);
+        setPasteText("");setShowAll(false);setParseError(false);
+      }
+    }
+  },[handleUrlFetch]);
+
+  const handleReset=()=>{
+    setPasteText("");setSimpleText("");setManualName("");setSwimmerData(null);setShowAll(false);setParseError(false);setLcmWarning(false);setLinkText("");setLinkError(false);setLinkLoading(false);
+  };
+
+  // ── Recruit Database ──
+  const saveRecruit=useCallback(()=>{
+    if(!swimmerData)return;
+    const entry={
+      id:Date.now(),name:swimmerName,gender,school,confKey,recType,elig,
+      pbs:allPBs,totalPts,savedAt:new Date().toLocaleString(),
+    };
+    setRecruits(prev=>{
+      const next=[entry,...prev.filter(r=>r.name!==entry.name||r.gender!==entry.gender)];
+      try{localStorage.setItem("rr_recruits",JSON.stringify(next));}catch{}
+      return next;
+    });
+    setSavedFlash(true);setTimeout(()=>setSavedFlash(false),2200);
+  },[swimmerData,swimmerName,gender,school,confKey,recType,elig,allPBs,totalPts]);
+
+  const loadRecruit=useCallback((entry)=>{
+    setGender(entry.gender||"women");setSchool(entry.school||null);
+    setRecType(entry.recType||"hs");setElig(entry.elig||"2");
+    setSwimmerData({
+      name:entry.name,team:"",
+      scyPBs:entry.pbs.filter(p=>!p.converted),
+      lcmPBs:entry.pbs.filter(p=>p.converted).map(p=>({...p,time:p.originalTime||p.time,course:"lcm"})),
+    });
+    setManualName(entry.name||"");setShowAll(false);setShowDB(false);
+  },[]);
+
+  const deleteRecruit=useCallback((id)=>{
+    setRecruits(prev=>{
+      const next=prev.filter(r=>r.id!==id);
+      try{localStorage.setItem("rr_recruits",JSON.stringify(next));}catch{}
+      return next;
+    });
+  },[]);
+
+  // Simple format handler — parses "100 Free 46.23" style lines
+  // Course is auto-detected: times outside SCY range that fit LCM range → converted automatically
+  const handleSimpleChange=useCallback((e)=>{
+    const text=e.target.value;
+    setSimpleText(text);
+    setParseError(false);
+    if(text.trim().length>4){
+      const result=parseSimpleFormat(text);
+      if(result.scyPBs.length>0||result.lcmPBs.length>0){
+        const nm=result.name||manualName.trim()||"Swimmer";
+        if(result.name)setManualName(result.name);
+        setSwimmerData({name:nm,team:"",scyPBs:result.scyPBs,lcmPBs:result.lcmPBs});
+        setShowAll(false);setParseError(false);
+      }
+    }
+  },[manualName]);
+
+  // ── SwimCloud Bookmarklet (CORS-free extraction) ──
+  // When dragged to the bookmarks bar and clicked on a SwimCloud swimmer page,
+  // this script extracts swimmer name + all SCY/LCM PBs and copies them to clipboard.
+  const BKMK=`javascript:(function(){var nm='';var h=document.querySelector('h1,[class*="swimmer-name"],[class*="athlete-name"]');if(h){var t=h.innerText.replace(/\\n.*/,'').trim();if(t.length>0&&t.length<70)nm=t;}if(!nm)nm=document.title.split(/[|\\u2013\\u2014\\-]/)[0].trim();var scy=[],lcm=[];document.querySelectorAll('table').forEach(function(tbl){var hdrs=Array.from(tbl.querySelectorAll('th')).map(function(x){return x.innerText.toLowerCase();});if(!hdrs.some(function(x){return/time|event|free|back|breast|fly|medley|stroke/i.test(x);}))return;var ci=hdrs.findIndex(function(x){return/^course$/i.test(x.trim());});var ri=hdrs.findIndex(function(x){return/^event|stroke|name/i.test(x.trim());});Array.from(tbl.querySelectorAll('tbody tr')).forEach(function(row){var cells=Array.from(row.querySelectorAll('td')).map(function(x){return x.innerText.trim();});var txt=cells.join(' ');var tm=txt.match(/\\b(\\d{1,2}:\\d{2}\\.\\d{2}|\\d{2}\\.\\d{2})\\b/);if(!tm)return;var ev=(ri>=0?cells[ri]:cells[0])||'';var course=(ci>=0?cells[ci]:(txt.match(/\\bSCY\\b/i)?'SCY':txt.match(/\\bLCM\\b/i)?'LCM':'')).toString().toUpperCase().replace(/\\s/g,'');if(course==='SCY'||course==='Y')scy.push(ev+' '+tm[1]);else if(course==='LCM'||course==='M')lcm.push(ev+' '+tm[1]);});});var out;if(scy.length||lcm.length){out=nm+'\\n\\n';if(scy.length)out+='SCY\\n'+scy.join('\\n')+'\\n\\n';if(lcm.length)out+='LCM\\n'+lcm.join('\\n');}else{out=nm+'\\n\\n'+document.body.innerText;}function show(msg,ok){var d=document.createElement('div');d.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0d2845;color:'+(ok?'#00e676':'#ff7070')+';border:2.5px solid '+(ok?'rgba(0,230,118,.65)':'rgba(255,70,70,.45)')+';border-radius:14px;padding:14px 28px;font-family:system-ui,sans-serif;font-size:15px;font-weight:800;z-index:9999999;box-shadow:0 8px 36px rgba(0,0,0,.85);text-align:center;max-width:420px';d.innerHTML=msg;document.body.appendChild(d);setTimeout(function(){d.remove();},4200);}navigator.clipboard.writeText(out).then(function(){show('\\u2713 Swim data copied \\u2014 paste into Recruit Radar',true);}).catch(function(){var ta=document.createElement('textarea');ta.value=out;ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');show('\\u2713 Copied \\u2014 paste into Recruit Radar',true);}catch(e){show('Auto-copy failed. Use Ctrl+A \\u2192 Ctrl+C on this page.',false);}ta.remove();});})()`;
+
+  // ── Styles ──
+  const card={background:"rgba(18,42,78,.88)",border:"1px solid rgba(26,58,95,.7)",borderRadius:16,padding:"20px",marginBottom:16};
+  const title={fontSize:11,fontWeight:700,letterSpacing:"1.5px",textTransform:"uppercase",color:"#4d90c8",marginBottom:13,display:"flex",alignItems:"center",gap:7};
+  const lbl={display:"block",fontSize:10,fontWeight:700,letterSpacing:"1.1px",textTransform:"uppercase",color:"#4a7aaa",marginBottom:5};
+  const seg=on=>({flex:1,padding:"8px 13px",borderRadius:7,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,transition:"all .2s",fontFamily:"inherit",background:on?"linear-gradient(135deg,#005fa8,#0088cc)":"transparent",color:on?"#fff":"#4a7aaa",boxShadow:on?"0 2px 10px rgba(0,136,204,.3)":"none"});
+  const segW={display:"flex",background:"rgba(10,25,52,.7)",borderRadius:10,padding:4,gap:4,border:"1px solid rgba(20,50,90,.5)"};
+  const th={textAlign:"left",padding:"8px 11px",fontSize:9,fontWeight:700,letterSpacing:"1.5px",textTransform:"uppercase",color:"#3d6e9a",borderBottom:"1px solid rgba(20,50,90,.5)"};
+  const td={padding:"11px 11px",borderBottom:"1px solid rgba(15,40,80,.4)",verticalAlign:"middle"};
+
+  return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0f2e50 0%,#163460 60%,#102840 100%)",paddingBottom:60}}>
+
+      {/* ── HEADER ── */}
+      <header style={{background:"linear-gradient(90deg,#0d2845,#163255,#0d2845)",borderBottom:"1px solid #243e60",
+        padding:"14px 26px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:200}}>
+        <div style={{display:"flex",alignItems:"center",gap:11}}>
+          <RRLogo size={36}/>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:2}}>
+              <span style={{fontSize:18,fontWeight:800,letterSpacing:".4px",
+                background:"linear-gradient(90deg,#00c4ff,#7dd8ff)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>
+                Recruit Radar
+              </span>
+              <span style={{background:"linear-gradient(135deg,rgba(255,185,10,.2),rgba(255,145,0,.12))",
+                border:"1.5px solid rgba(255,185,10,.5)",color:"#ffbe28",
+                padding:"3px 9px",borderRadius:6,fontSize:9,fontWeight:900,letterSpacing:"2px",
+                boxShadow:"0 0 10px rgba(255,185,10,.15)"}}>D·I</span>
+            </div>
+            <div style={{fontSize:9,color:"#3d6e9a",letterSpacing:"1.8px",textTransform:"uppercase"}}>Scouting Dashboard</div>
+          </div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:11}}>
+          <div style={{...segW,padding:3}}>
+            <button style={{...seg(gender==="women"),padding:"6px 14px",display:"flex",alignItems:"center",gap:5}}
+              onClick={()=>{setGender("women");setSwimmerData(null);}}>
+              <Female size={12} color={gender==="women"?"#fff":"#4a7aaa"}/> Women
+            </button>
+            <button style={{...seg(gender==="men"),padding:"6px 14px",display:"flex",alignItems:"center",gap:5}}
+              onClick={()=>{setGender("men");setSwimmerData(null);}}>
+              <Male size={12} color={gender==="men"?"#fff":"#4a7aaa"}/> Men
+            </button>
+          </div>
+          <span style={{background:"rgba(0,196,255,.1)",border:"1px solid rgba(0,196,255,.2)",
+            color:gender==="men"?"#4fc3f7":"#ff80ab",padding:"4px 10px",borderRadius:20,fontSize:9,
+            letterSpacing:"1.2px",textTransform:"uppercase",fontWeight:700}}>
+            SCY · {gender==="men"?"Men's":"Women's"}
+          </span>
+        </div>
+      </header>
+
+      <main style={{maxWidth:980,margin:"0 auto",padding:"24px 18px"}}>
+
+        {/* ── TOP ROW: Paste Input + School ── */}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:0}}>
+
+          {/* ── PASTE CARD ── */}
+          <div style={card}>
+            <div style={title}><Clip size={13} color="#4d90c8"/>Load Swimmer</div>
+
+            {swimmerData ? (
+              /* ── LOADED STATE: show RR logo + name ── */
+              <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+                minHeight:200,gap:18,textAlign:"center"}}>
+                <div style={{display:"flex",alignItems:"center",gap:14,
+                  background:"linear-gradient(135deg,rgba(0,90,160,.2),rgba(0,50,110,.14))",
+                  border:"1px solid rgba(0,130,200,.28)",borderRadius:14,padding:"18px 24px",width:"100%"}}>
+                  <RRLogo size={52}/>
+                  <div style={{flex:1,textAlign:"left"}}>
+                    <input
+                      type="text"
+                      value={manualName}
+                      onChange={e=>setManualName(e.target.value)}
+                      placeholder="Swimmer Name"
+                      style={{width:"100%",background:"transparent",border:"none",borderBottom:"1.5px solid rgba(0,150,220,.35)",
+                        color:"#e8f4ff",fontSize:17,fontWeight:800,fontFamily:"inherit",letterSpacing:".2px",
+                        padding:"2px 0 4px",outline:"none",marginBottom:4}}
+                      onFocus={e=>e.target.style.borderBottomColor="rgba(0,196,255,.7)"}
+                      onBlur={e=>e.target.style.borderBottomColor="rgba(0,150,220,.35)"}
+                    />
+                    <div style={{display:"flex",flexWrap:"wrap",gap:5,marginTop:2}}>
+                      <span style={{fontSize:9,fontWeight:700,background:"rgba(0,230,118,.1)",
+                        border:"1px solid rgba(0,230,118,.3)",color:"#00e676",
+                        padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase"}}>
+                        ✓ Loaded
+                      </span>
+                      <span style={{fontSize:9,fontWeight:700,background:"rgba(0,196,255,.1)",
+                        border:"1px solid rgba(0,196,255,.2)",color:"#3a8ab0",
+                        padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase"}}>
+                        {allPBs.length} Event{allPBs.length!==1?"s":""}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                {/* Hidden paste area — stays active so user can paste to update */}
+                <textarea
+                  ref={pasteRef}
+                  value={pasteText}
+                  onChange={handleTextChange}
+                  onPaste={handlePaste}
+                  style={{position:"absolute",opacity:0,pointerEvents:"none",width:1,height:1}}
+                  tabIndex={-1}
+                  readOnly={false}
+                />
+                <button onClick={handleReset}
+                  style={{display:"flex",alignItems:"center",gap:7,
+                    background:"rgba(0,80,150,.18)",border:"1.5px solid rgba(0,120,200,.3)",
+                    borderRadius:9,color:"#4a90c0",fontSize:12,fontWeight:600,
+                    padding:"10px 20px",cursor:"pointer",fontFamily:"inherit",transition:"all .2s"}}
+                  onMouseEnter={e=>{e.currentTarget.style.background="rgba(0,100,180,.28)";e.currentTarget.style.color="#7dd8ff";}}
+                  onMouseLeave={e=>{e.currentTarget.style.background="rgba(0,80,150,.18)";e.currentTarget.style.color="#4a90c0";}}>
+                  <Clip size={13}/> Load New Swimmer
+                </button>
+              </div>
+            ) : (
+              /* ── EMPTY STATE ── */
+              <>
+                {/* ── Bookmarklet section ── */}
+                <div style={{background:"linear-gradient(135deg,rgba(0,80,160,.12),rgba(0,50,120,.08))",
+                  border:"1.5px solid rgba(0,150,220,.28)",borderRadius:11,padding:"12px 14px",marginBottom:12}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"#3a9ab0",marginBottom:8,letterSpacing:".4px",display:"flex",alignItems:"center",gap:6}}>
+                    <Zap size={12} color="#00c4ff"/>Fastest Method — SwimCloud Bookmarklet
+                  </div>
+                  <div style={{fontSize:11,color:"#4a7a90",lineHeight:1.65,marginBottom:10}}>
+                    Drag the button below to your browser's <strong style={{color:"#6aa8c0"}}>bookmarks bar</strong>.
+                    Then open any SwimCloud swimmer page, click the bookmarklet — it reads both SCY &amp; LCM times,
+                    converts automatically, and copies everything. Come back and paste below.
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+                    <a href={BKMK}
+                      onClick={e=>{e.preventDefault();alert('Drag this button to your bookmarks bar — don\'t click it here!');}}
+                      draggable="true"
+                      style={{display:"inline-flex",alignItems:"center",gap:7,
+                        padding:"9px 16px",borderRadius:9,cursor:"grab",
+                        background:"linear-gradient(135deg,#005fa8,#0088cc)",
+                        border:"1.5px solid rgba(0,196,255,.5)",
+                        color:"#fff",fontSize:12,fontWeight:800,letterSpacing:".3px",
+                        textDecoration:"none",boxShadow:"0 2px 14px rgba(0,136,204,.35)",
+                        userSelect:"none",WebkitUserSelect:"none"}}>
+                      <Star size={13} color="#fff"/>⚡ Recruit Radar · Import
+                    </a>
+                    <div style={{fontSize:10,color:"#2a5a75",lineHeight:1.55,flex:1,minWidth:120}}>
+                      ← Drag to bookmarks bar<br/>
+                      <span style={{color:"#1a3a50"}}>Works on any SwimCloud profile</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+                  <div style={{flex:1,height:1,background:"rgba(26,60,100,.3)"}}/>
+                  <span style={{fontSize:9,fontWeight:700,color:"#24487a",letterSpacing:"1.2px",textTransform:"uppercase"}}>or paste manually</span>
+                  <div style={{flex:1,height:1,background:"rgba(26,60,100,.3)"}}/>
+                </div>
+
+                {/* Instructions */}
+                <div style={{background:"rgba(0,50,100,.18)",border:"1px solid rgba(0,120,200,.22)",
+                  borderRadius:10,padding:"11px 14px",marginBottom:12}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"#3a8ab0",marginBottom:8,letterSpacing:".5px"}}>
+                    How to load a swimmer:
+                  </div>
+                  {[
+                    ["1","Go to SwimCloud and search for the swimmer"],
+                    ["2","Open their profile and click the Times tab"],
+                    ["3","Select all times (Ctrl+A), copy (Ctrl+C)"],
+                    ["4","Paste into the box below (Ctrl+V)"],
+                  ].map(([n,txt])=>(
+                    <div key={n} style={{display:"flex",gap:9,alignItems:"flex-start",marginBottom:5}}>
+                      <span style={{width:18,height:18,borderRadius:5,background:"rgba(0,136,204,.3)",
+                        color:"#00c4ff",fontSize:10,fontWeight:800,display:"flex",alignItems:"center",
+                        justifyContent:"center",flexShrink:0,marginTop:1}}>{n}</span>
+                      <span style={{fontSize:12,color:"#6a90b0",lineHeight:1.5}}>{txt}</span>
+                    </div>
+                  ))}
+                  <a href="https://www.swimcloud.com/swimmers/" target="_blank" rel="noreferrer"
+                    style={{display:"inline-flex",alignItems:"center",gap:5,marginTop:4,
+                      fontSize:11,color:"#0088cc",textDecoration:"none",fontWeight:600}}>
+                    <ExLink size={11}/> Open SwimCloud Swimmer Search
+                  </a>
+                </div>
+
+                {/* Times label */}
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
+                  <label style={lbl}>Paste Times</label>
+                  <span style={{fontSize:9,color:"#2a5a75",fontWeight:600,letterSpacing:".6px",textTransform:"uppercase"}}>Auto-detects SCY &amp; LCM</span>
+                </div>
+                <textarea
+                  value={simpleText}
+                  onChange={handleSimpleChange}
+                  onFocus={()=>setSimpleFocus(true)}
+                  onBlur={()=>setSimpleFocus(false)}
+                  placeholder={"100 Free  46.23\n50 Free   21.45\n200 Back  1:52.33\n400 IM    3:58.10"}
+                  rows={5}
+                  style={{width:"100%",background:"rgba(5,25,55,.7)",
+                    border:`1.5px solid ${simpleFocus?"rgba(0,196,255,.5)":"rgba(0,120,200,.3)"}`,
+                    borderRadius:10,color:"#8ab0d0",fontSize:13,lineHeight:1.9,
+                    fontFamily:"monospace",padding:"10px 13px",outline:"none",
+                    boxShadow:simpleFocus?"0 0 0 3px rgba(0,196,255,.08)":"inset 0 2px 12px rgba(0,0,0,.3)",
+                    transition:"all .2s",marginBottom:5,resize:"none"}}
+                />
+                <span style={{fontSize:10,color:"#1e3855"}}>
+                  {simpleText.trim().length>0
+                    ? swimmerData?`✓ ${allPBs.length} event${allPBs.length!==1?"s":""} detected`:"Keep typing…"
+                    : `Paste or type — event + time, one per line (SCY or LCM auto-detected)`}
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* ── SCHOOL SELECTOR ── */}
+          <div style={card}>
+            <div style={title}><Building size={13} color="#4d90c8"/>Your School</div>
+            <label style={lbl}>Select recruiting school</label>
+            <SchoolDrop value={school} onChange={setSchool} gender={gender}/>
+            {confData?(
+              <div style={{marginTop:10,padding:"10px 13px",
+                background:"linear-gradient(135deg,rgba(0,100,180,.12),rgba(0,60,120,.08))",
+                border:"1px solid rgba(0,130,200,.25)",borderRadius:9}}>
+                <div style={{fontSize:11,color:"#3a8ab0",fontWeight:700,marginBottom:5,display:"flex",alignItems:"center",gap:6}}>
+                  <Trophy size={11} color="#4a9bc0"/> {confData.f}
+                </div>
+                <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:top3.length>0?6:0}}>
+                  {[{l:"A Final (Top 8)", v:((confData.aF-1)*100).toFixed(1),c:"#ffd700"},
+                    {l:"B Final (Top 16)",v:((confData.bF-1)*100).toFixed(1),c:"#c0c0c0"},
+                    {l:"C Final (Top 24)",v:((confData.t24-1)*100).toFixed(1),c:"#4fc3f7"}].map(({l,v,c})=>(
+                    <div key={l} style={{fontSize:10}}>
+                      <span style={{color:"#3d6e9a"}}>{l}: </span>
+                      <span style={{color:c,fontWeight:700}}>{v>0?"+":""}{v}% vs NCAA B</span>
+                    </div>
+                  ))}
+                </div>
+                {top3.length>0&&(
+                  <div style={{paddingTop:6,borderTop:"1px solid rgba(0,100,150,.25)",
+                    fontSize:10,color:"#4a90b0",display:"flex",alignItems:"center",gap:5}}>
+                    <Star size={9} color="#4a90b0"/> Top 3 auto-ranked for {confData.l} scoring
+                  </div>
+                )}
+              </div>
+            ):(
+              <div style={{marginTop:8,fontSize:11,color:"#2a5a90",lineHeight:1.75}}>
+                Select your school to unlock conference A/B final cuts and auto-rank the top 3 scoring events.
+              </div>
+            )}
+
+            {/* Recruit type + Crystal Ball / eligibility */}
+            <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid rgba(20,50,90,.4)"}}>
+              <div style={title}><UserIco size={13} color="#4d90c8"/>Recruit Type</div>
+              <div style={segW}>
+                <button style={seg(recType==="hs")} onClick={()=>setRecType("hs")}>High School</button>
+                <button style={seg(recType==="transfer")} onClick={()=>setRecType("transfer")}>Transfer</button>
+              </div>
+              {recType==="hs"&&(
+                <div style={{marginTop:10,padding:"10px 12px",
+                  background:crystal?"rgba(0,196,255,.07)":"rgba(10,25,52,.5)",
+                  border:`1px solid ${crystal?"rgba(0,196,255,.28)":"rgba(20,50,90,.4)"}`,
+                  borderRadius:9,transition:"all .25s"}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                    <div style={{fontSize:12,fontWeight:600,color:crystal?"#00c4ff":"#5a7a95",display:"flex",alignItems:"center",gap:6}}>
+                      <Zap size={12} color={crystal?"#00c4ff":"#4a6a8a"}/>Crystal Ball — 1% freshman drop
+                    </div>
+                    <button onClick={()=>setCrystal(!crystal)} style={{
+                      width:40,height:21,background:crystal?"linear-gradient(90deg,#0088cc,#00c4ff)":"rgba(20,50,90,.6)",
+                      borderRadius:11,position:"relative",cursor:"pointer",border:"none",
+                      boxShadow:crystal?"0 0 10px rgba(0,196,255,.4)":"none",transition:"all .25s"}}>
+                      <div style={{position:"absolute",top:2,left:crystal?20:2,width:17,height:17,
+                        background:"#fff",borderRadius:"50%",transition:"left .25s",boxShadow:"0 1px 4px rgba(0,0,0,.4)"}}/>
+                    </button>
+                  </div>
+                </div>
+              )}
+              {recType==="transfer"&&(
+                <div style={{marginTop:10}}>
+                  <div style={{display:"inline-flex",alignItems:"center",gap:7,
+                    background:"linear-gradient(135deg,rgba(0,230,118,.12),rgba(0,180,90,.08))",
+                    border:"1.5px solid rgba(0,230,118,.35)",borderRadius:9,padding:"7px 14px",
+                    color:"#00e676",fontWeight:700,fontSize:12,animation:"glow 2s ease-in-out infinite"}}>
+                    <Award size={13} color="#00e676"/>Ready to Score
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ── ELIGIBILITY (transfer only) ── */}
+        {recType==="transfer"&&(
+          <div style={{...card,padding:"16px 20px"}}>
+            <div style={title}><ClockIco size={13} color="#4d90c8"/>Eligibility Tracking</div>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <div style={{flex:1,position:"relative"}}>
+                <select value={elig} onChange={e=>setElig(e.target.value)}
+                  style={{width:"100%",background:"rgba(10,28,55,.9)",border:"1.5px solid rgba(26,72,128,.7)",
+                    borderRadius:10,color:"#e8f4ff",fontSize:13,padding:"9px 32px 9px 13px",outline:"none",
+                    fontFamily:"inherit",cursor:"pointer",appearance:"none"}}>
+                  <option value="1">1 Year Remaining</option>
+                  <option value="2">2 Years Remaining</option>
+                  <option value="3">3 Years Remaining</option>
+                </select>
+                <span style={{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",
+                  pointerEvents:"none",color:"#4a7aaa"}}><Chev size={14}/></span>
+              </div>
+              <div style={{padding:"9px 14px",background:"rgba(0,100,170,.09)",
+                border:"1px solid rgba(0,100,170,.2)",borderRadius:9,fontSize:12,color:"#4a8ab0",
+                display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+                <Shield size={12} color="#4d90c8"/>
+                <strong style={{color:"#70b8d8"}}>{elig} season{elig!=="1"?"s":""}</strong>&nbsp;to contribute from Day 1
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── IDLE PROMPT ── */}
+        {!swimmerData&&(
+          <div style={{...card,padding:"40px 20px",textAlign:"center",
+            background:"rgba(12,28,55,.5)",border:"1px dashed rgba(26,60,100,.35)"}}>
+            <div style={{marginBottom:14,opacity:.22,display:"flex",justifyContent:"center"}}>
+              <RRLogo size={52}/>
+            </div>
+            <div style={{fontSize:15,fontWeight:600,color:"#3d6e9a",marginBottom:7}}>
+              Paste a swimmer's profile to begin
+            </div>
+            <div style={{fontSize:12,color:"#2a4e72",lineHeight:1.9,maxWidth:460,margin:"0 auto"}}>
+              Open any swimmer's SwimCloud profile → press{" "}
+              <kbd style={{background:"rgba(0,80,150,.25)",border:"1px solid rgba(0,120,200,.3)",
+                borderRadius:4,padding:"1px 6px",fontSize:11,color:"#4a90c0",fontFamily:"monospace"}}>Ctrl+A</kbd>
+              {" "}then{" "}
+              <kbd style={{background:"rgba(0,80,150,.25)",border:"1px solid rgba(0,120,200,.3)",
+                borderRadius:4,padding:"1px 6px",fontSize:11,color:"#4a90c0",fontFamily:"monospace"}}>Ctrl+C</kbd>
+              {" "}→ click the paste box above → <kbd style={{background:"rgba(0,80,150,.25)",
+                border:"1px solid rgba(0,120,200,.3)",borderRadius:4,padding:"1px 6px",fontSize:11,
+                color:"#4a90c0",fontFamily:"monospace"}}>Ctrl+V</kbd>
+            </div>
+          </div>
+        )}
+
+        {/* ── LCM auto-detect warning ── */}
+        {lcmWarning&&swimmerData&&(
+          <div style={{...card,padding:"11px 16px",marginBottom:10,
+            background:"rgba(255,180,30,.07)",border:"1.5px solid rgba(255,180,30,.35)",animation:"fadeIn .3s ease"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+              <div style={{display:"flex",alignItems:"center",gap:9}}>
+                <InfoIco size={14} color="#ffb030"/>
+                <span style={{fontSize:12,color:"#c09030",fontWeight:600}}>
+                  These times may be LCM — no course header was detected and some values look faster than typical SCY.
+                </span>
+              </div>
+              <div style={{display:"flex",gap:7,flexShrink:0}}>
+                <button onClick={()=>{
+                  // Re-interpret current SCY times as LCM and convert
+                  const scyAsTimes=swimmerData.scyPBs.map(p=>({...p,course:"lcm"}));
+                  setSwimmerData({...swimmerData,scyPBs:[],lcmPBs:[...swimmerData.lcmPBs,...scyAsTimes]});
+                  setLcmWarning(false);
+                }} style={{padding:"5px 12px",borderRadius:7,border:"1.5px solid rgba(255,180,30,.5)",
+                  background:"rgba(255,180,30,.12)",color:"#ffb030",fontSize:11,fontWeight:700,
+                  cursor:"pointer",fontFamily:"inherit"}}>
+                  Re-convert as LCM
+                </button>
+                <button onClick={()=>setLcmWarning(false)}
+                  style={{padding:"5px 10px",borderRadius:7,border:"1px solid rgba(80,80,80,.3)",
+                  background:"transparent",color:"#4a6a80",fontSize:11,cursor:"pointer",fontFamily:"inherit"}}>
+                  Keep as SCY
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── SWIMMER ANALYSIS ── */}
+        {swimmerData&&allPBs.length>0&&(
+          <div style={{animation:"fadeIn .3s ease"}}>
+
+            {/* ── Swimmer Identity Card ── */}
+            <div style={{background:"linear-gradient(135deg,rgba(0,90,160,.18),rgba(0,50,110,.12))",
+              border:"1px solid rgba(0,130,200,.25)",borderRadius:14,padding:"16px 18px",
+              marginBottom:14,display:"flex",alignItems:"center",gap:14}}>
+
+              {/* Recruit Radar logo instead of initials */}
+              <RRLogo size={50}/>
+
+              <div style={{flex:1}}>
+                {/* Swimmer name next to logo */}
+                <div style={{fontSize:19,fontWeight:800,color:"#e8f4ff",letterSpacing:".2px"}}>{swimmerName}</div>
+                {swimmerTeam&&<div style={{fontSize:12,color:"#4a8ab0",marginTop:2}}>{swimmerTeam}</div>}
+                <div style={{marginTop:6,display:"flex",flexWrap:"wrap",gap:5}}>
+                  <span style={{fontSize:9,fontWeight:700,background:"rgba(0,196,255,.1)",
+                    border:"1px solid rgba(0,196,255,.2)",color:"#3a8ab0",
+                    padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase"}}>
+                    {allPBs.length} Event{allPBs.length!==1?"s":""}
+                  </span>
+                  {hasConverted&&<span style={{fontSize:9,fontWeight:700,background:"rgba(79,195,247,.09)",
+                    border:"1px solid rgba(79,195,247,.25)",color:"#4fc3f7",
+                    padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase"}}>LCM→SCY</span>}
+                  {recType==="transfer"&&<span style={{fontSize:9,fontWeight:700,background:"rgba(0,230,118,.1)",
+                    border:"1px solid rgba(0,230,118,.3)",color:"#00e676",
+                    padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase",
+                    animation:"glow 2s ease-in-out infinite"}}>Ready to Score</span>}
+                  {crystal&&recType==="hs"&&<span style={{fontSize:9,fontWeight:700,background:"rgba(0,196,255,.08)",
+                    border:"1px solid rgba(0,196,255,.3)",color:"#00c4ff",
+                    padding:"2px 8px",borderRadius:8,letterSpacing:".8px",textTransform:"uppercase"}}>⚡ Crystal Ball</span>}
+                </div>
+              </div>
+
+              {/* Save + Points */}
+              <div style={{display:"flex",flexDirection:"column",gap:8,alignItems:"flex-end",flexShrink:0}}>
+                {confKey&&totalPts>0&&(
+                  <div style={{textAlign:"center",padding:"10px 20px",
+                    background:"linear-gradient(135deg,rgba(255,215,0,.12),rgba(255,180,0,.07))",
+                    border:"1px solid rgba(255,215,0,.3)",borderRadius:12,
+                    animation:"goldGlow 2.5s ease-in-out infinite"}}>
+                    <div style={{fontSize:28,fontWeight:900,color:"#ffd700",lineHeight:1,
+                      textShadow:"0 0 20px rgba(255,215,0,.5)"}}>{totalPts}</div>
+                    <div style={{fontSize:9,color:"#8a7020",letterSpacing:"1px",textTransform:"uppercase",marginTop:3}}>Est. Pts</div>
+                  </div>
+                )}
+                <button onClick={saveRecruit}
+                  style={{display:"flex",alignItems:"center",gap:6,
+                    padding:"7px 14px",borderRadius:9,cursor:"pointer",fontFamily:"inherit",fontWeight:700,fontSize:11,
+                    border:`1.5px solid ${savedFlash?"rgba(0,230,118,.5)":"rgba(0,150,220,.35)"}`,
+                    background:savedFlash?"rgba(0,230,118,.12)":"rgba(0,80,150,.2)",
+                    color:savedFlash?"#00e676":"#5ab8dc",transition:"all .25s"}}>
+                  {savedFlash?<><Check size={11} color="#00e676"/>Saved!</>:<><Star size={11}/>Save Recruit</>}
+                </button>
+              </div>
+            </div>
+
+            {/* ── Analysis Table ── */}
+            <div style={{...card,marginBottom:14}}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
+                <div style={title}>
+                  <Trend size={13} color="#4d90c8"/>Top 3 Scoring Events
+                  {confKey&&<span style={{fontSize:9,background:"rgba(0,136,204,.15)",color:"#3a8ab0",
+                    padding:"2px 8px",borderRadius:8,marginLeft:4,fontWeight:600,letterSpacing:".8px"}}>
+                    Ranked for {confData.l}
+                  </span>}
+                </div>
+                {allPBs.length>3&&(
+                  <button onClick={()=>setShowAll(!showAll)} style={{
+                    background:"transparent",border:"1px solid rgba(26,70,130,.5)",borderRadius:7,
+                    color:"#4d90c8",fontSize:11,padding:"5px 12px",cursor:"pointer",
+                    fontFamily:"inherit",display:"flex",alignItems:"center",gap:5}}>
+                    <Eye size={11}/>{showAll?`Top 3 Only`:`All ${allPBs.length} Events`}
+                  </button>
+                )}
+              </div>
+
+              <table style={{width:"100%",borderCollapse:"collapse"}}>
+                <thead>
+                  <tr style={{background:"rgba(10,25,52,.6)"}}>
+                    <th style={th}>Event</th>
+                    <th style={{...th,textAlign:"right"}}>SCY Best</th>
+                    {crystal&&recType==="hs"&&<th style={{...th,textAlign:"right"}}>⚡ Projected</th>}
+                    <th style={{...th,textAlign:"right"}}>NCAA B</th>
+                    {confKey&&<th style={{...th,textAlign:"right"}}>2026 Champ</th>}
+                    {confKey&&<th style={{...th,textAlign:"center"}}>{confData.l} Final</th>}
+                    {confKey&&<th style={{...th,textAlign:"center"}}>Pts</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(showAll?sortedAll:displayPBs).map((pb,i)=>{
+                    const rawTime=pb.time;
+                    // projTime = Crystal Ball projected time (1% drop), always computed for ⚡ column
+                    const projTime=crystal&&recType==="hs"?parseFloat((rawTime*0.99).toFixed(2)):rawTime;
+                    // dispTime drives scoring/placement: projected when top-3 view + crystal on, else actual
+                    const dispTime=showAll?rawTime:(pb.displayTime??rawTime);
+                    const confTier=confKey?getConfTier(pb.event,dispTime,confKey,gender):null;
+                    const isInTop3=top3.some(t=>t.event===pb.event);
+                    return(
+                      <tr key={i} style={{background:showAll&&isInTop3?"rgba(0,100,180,.06)":"transparent",transition:"background .15s"}}
+                        onMouseEnter={e=>e.currentTarget.style.background="rgba(0,100,180,.1)"}
+                        onMouseLeave={e=>e.currentTarget.style.background=showAll&&isInTop3?"rgba(0,100,180,.06)":"transparent"}>
+                        <td style={td}>
+                          <div style={{display:"flex",alignItems:"center",gap:7}}>
+                            {showAll&&isInTop3&&<span style={{fontSize:9,fontWeight:800,background:"rgba(0,136,204,.2)",
+                              color:"#3a8ab0",padding:"1px 6px",borderRadius:4,letterSpacing:".5px",flexShrink:0}}>TOP</span>}
+                            <span style={{fontWeight:600,color:"#c8dff0"}}>{pb.event}</span>
+                            {pb.converted&&<span style={{fontSize:9,color:"#4fc3f7",background:"rgba(79,195,247,.08)",
+                              border:"1px solid rgba(79,195,247,.2)",padding:"1px 5px",borderRadius:4,flexShrink:0}}>LCM→SCY</span>}
+                            {pb.converted&&pb.originalTime&&(
+                              <span style={{fontSize:9,color:"#2a5a7a",fontFamily:"monospace",marginLeft:2}}>
+                                ({fmtTime(pb.originalTime)})
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td style={{...td,textAlign:"right",fontFamily:"monospace",fontWeight:700,fontSize:15,color:"#e8f4ff",letterSpacing:".5px"}}>
+                          <EditableTime value={rawTime} onCommit={v=>updateTime(pb.event,v)} overridden={!!pb.overridden}/>
+                        </td>
+                        {crystal&&recType==="hs"&&(
+                          <td style={{...td,textAlign:"right"}}>
+                            <span style={{fontFamily:"monospace",fontWeight:700,fontSize:14,color:"#00c4ff"}}>{fmtTime(projTime)}</span>
+                          </td>
+                        )}
+                        <td style={{...td,textAlign:"right"}}>
+                          {(()=>{
+                            const bench=(gender==="men"?MEN:WOMEN)[pb.event];
+                            if(!bench)return<span style={{color:"#3d6e9a"}}>—</span>;
+                            const diff=dispTime-bench.B;
+                            const isUnder=diff<=0;
+                            const isClose=!isUnder&&diff<bench.B*0.025;
+                            const color=isUnder?"#00e676":isClose?"#4fc3f7":"#4a6a8a";
+                            return(
+                              <span style={{fontFamily:"monospace",fontWeight:700,fontSize:12,color,
+                                background:isUnder?"rgba(0,230,118,.08)":isClose?"rgba(79,195,247,.06)":"transparent",
+                                padding:"2px 6px",borderRadius:5,border:`1px solid ${isUnder?"rgba(0,230,118,.25)":isClose?"rgba(79,195,247,.2)":"transparent"}`}}>
+                                {fmtDelta(diff)}
+                              </span>
+                            );
+                          })()}
+                        </td>
+                        {confKey&&<td style={{...td,textAlign:"right"}}>
+                          {(()=>{
+                            const ct=getChampTime(pb.event,confKey,gender);
+                            if(!ct)return<span style={{color:"#24487a",fontSize:11}}>—</span>;
+                            const diff=dispTime-ct;
+                            const isChamp=diff<=0;
+                            const color=isChamp?"#ffd700":diff<ct*0.03?"#e0a040":"#4a7090";
+                            return(
+                              <div>
+                                <div style={{fontFamily:"monospace",fontSize:11,color:"#3a6080"}}>{fmtTime(ct)}</div>
+                                <div style={{fontFamily:"monospace",fontSize:10,fontWeight:700,color,marginTop:1}}>
+                                  {isChamp?"★ ":""}{fmtDelta(diff)}
+                                </div>
+                              </div>
+                            );
+                          })()}
+                        </td>}
+                        {confKey&&(()=>{
+                          const place=estimatePlace(pb.event,dispTime,confKey,gender);
+                          const pts=getPointsFromPlace(place);
+                          return(<>
+                            <td style={{...td,textAlign:"center"}}>
+                              {confTier?(
+                                <div style={{display:"inline-flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                                  <span style={{fontSize:10,fontWeight:700,padding:"3px 9px",borderRadius:8,
+                                    background:confTier.bg,border:`1px solid ${confTier.bd}`,color:confTier.c,
+                                    letterSpacing:".4px",whiteSpace:"nowrap"}}>{confTier.l}</span>
+                                  {place&&<span style={{fontSize:9,color:confTier.t==="none"?"#3a5a7a":confTier.c,
+                                    opacity:.8,fontWeight:600,letterSpacing:".3px"}}>
+                                    ~{place}{ordSuffix(place)} place
+                                  </span>}
+                                </div>
+                              ):null}
+                            </td>
+                            <td style={{...td,textAlign:"center"}}>
+                              <span style={{fontWeight:800,fontSize:14,
+                                color:confTier?.t==="aFinal"?"#ffd700":confTier?.t==="bFinal"?"#c0c0c0":confTier?.t==="cFinal"?"#4fc3f7":"#3d6e9a"}}>
+                                {confTier?.t!=="none"&&pts>0?pts:"—"}
+                              </span>
+                            </td>
+                          </>);
+                        })()}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              {/* Points summary bar */}
+              {confKey&&totalPts>0&&(
+                <div style={{marginTop:14,padding:"11px 16px",
+                  background:"linear-gradient(135deg,rgba(255,215,0,.07),rgba(255,180,0,.04))",
+                  border:"1px solid rgba(255,215,0,.2)",borderRadius:10,
+                  display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <Trophy size={14} color="#c8a820"/>
+                    <span style={{fontSize:13,fontWeight:700,color:"#a08020"}}>Estimated Conference Contribution</span>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{fontSize:24,fontWeight:900,color:"#ffd700",textShadow:"0 0 14px rgba(255,215,0,.4)"}}>{totalPts}</span>
+                    <span style={{fontSize:11,color:"#806820"}}>pts · {confData.l}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Info strips */}
+              <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:10}}>
+                {crystal&&recType==="hs"&&(
+                  <div style={{padding:"7px 12px",background:"rgba(0,196,255,.05)",border:"1px solid rgba(0,196,255,.18)",
+                    borderRadius:8,display:"flex",alignItems:"center",gap:7,fontSize:11,color:"#3a7090"}}>
+                    <Zap size={11} color="#00c4ff"/>Crystal Ball applies 1% time drop. Events re-rank automatically as settings change.
+                  </div>
+                )}
+                {hasConverted&&(
+                  <div style={{padding:"7px 12px",background:"rgba(79,195,247,.04)",border:"1px solid rgba(79,195,247,.18)",
+                    borderRadius:8,display:"flex",alignItems:"center",gap:7,fontSize:11,color:"#3a7090"}}>
+                    <Arrow size={11} color="#4fc3f7"/>LCM times auto-converted using per-event SCY factors. Verify against available SCY results.
+                  </div>
+                )}
+                {!confKey&&(
+                  <div style={{padding:"7px 12px",background:"rgba(10,25,52,.5)",border:"1px solid rgba(20,50,90,.3)",
+                    borderRadius:8,display:"flex",alignItems:"center",gap:7,fontSize:11,color:"#2a5270"}}>
+                    <InfoIco size={11} color="#1e4060"/>Select your school above to re-rank by conference scoring and see A/B final cuts.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ── Scoring Legend ── */}
+            <div style={{...card,padding:"13px 18px"}}>
+              <div style={{...title,marginBottom:9}}><InfoIco size={13} color="#4d90c8"/>Scoring Legend</div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:8}}>
+                {[
+                  {l:"A Final (Top 8)",   c:"#ffd700",bg:"rgba(255,215,0,.12)", bd:"rgba(255,215,0,.35)"},
+                  {l:"B Final (Top 16)",  c:"#d4d4d4",bg:"rgba(200,200,200,.10)",bd:"rgba(200,200,200,.30)"},
+                  {l:"C Final (Exhibition)",c:"#4fc3f7",bg:"rgba(79,195,247,.10)", bd:"rgba(79,195,247,.30)"},
+                  {l:"No Score",          c:"#4a6a8a",bg:"transparent",          bd:"rgba(30,60,100,.3)"},
+                ].map(t=>(
+                  <span key={t.l} style={{padding:"4px 11px",borderRadius:8,fontSize:10,fontWeight:700,
+                    background:t.bg,border:`1px solid ${t.bd}`,color:t.c}}>{t.l}</span>
+                ))}
+              </div>
+              <div style={{fontSize:10,color:"#1e3a5a",lineHeight:1.6}}>
+                Conference cuts based on 2026 championship results (1650 Free uses champion-anchored depth charts). Placement estimated by interpolating within each final's spread.
+                Points: A Final = 20,17,16,15,14,13,12,11 · B Final = 9,7,6,5,4,3,2,1 · C Final = exhibition (no team points).
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── RECRUIT DATABASE ── */}
+        {recruits.length>0&&(
+          <div style={{...card,padding:"14px 18px",marginTop:10}}>
+            <button onClick={()=>setShowDB(v=>!v)}
+              style={{width:"100%",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",
+                display:"flex",alignItems:"center",justifyContent:"space-between",padding:0}}>
+              <div style={{...title,marginBottom:0,display:"flex",alignItems:"center",gap:7}}>
+                <Trophy size={13} color="#4d90c8"/>
+                Saved Recruits
+                <span style={{fontSize:9,fontWeight:800,background:"rgba(0,136,204,.2)",color:"#3a8ab0",
+                  padding:"2px 8px",borderRadius:8,letterSpacing:".6px"}}>{recruits.length}</span>
+              </div>
+              <Chev size={15} color="#4d90c8" style={{transform:showDB?"rotate(180deg)":"none",transition:"transform .25s"}}/>
+            </button>
+            {showDB&&(
+              <div style={{marginTop:12,display:"flex",flexDirection:"column",gap:8}}>
+                {recruits.map(r=>(
+                  <div key={r.id} style={{display:"flex",alignItems:"center",gap:10,
+                    padding:"10px 14px",background:"rgba(10,28,55,.7)",
+                    border:"1px solid rgba(26,60,100,.4)",borderRadius:10}}>
+                    <RRLogo size={32}/>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontSize:13,fontWeight:700,color:"#c8dff0",marginBottom:2}}>{r.name}</div>
+                      <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                        {r.school&&<span style={{fontSize:9,fontWeight:700,background:"rgba(0,100,180,.15)",color:"#4a90b0",
+                          padding:"1px 6px",borderRadius:5,border:"1px solid rgba(0,100,180,.25)"}}>{r.school}</span>}
+                        {r.confKey&&<span style={{fontSize:9,fontWeight:700,background:"rgba(0,80,160,.12)",color:"#3a7090",
+                          padding:"1px 6px",borderRadius:5,border:"1px solid rgba(0,80,160,.2)"}}>{r.confKey}</span>}
+                        <span style={{fontSize:9,color:"#1e4060",padding:"1px 6px"}}>{r.savedAt}</span>
+                      </div>
+                      <div style={{display:"flex",flexWrap:"wrap",gap:4,marginTop:4}}>
+                        {r.pbs.slice(0,5).map(pb=>(
+                          <span key={pb.event} style={{fontSize:9,fontFamily:"monospace",color:"#3a6a80",
+                            background:"rgba(10,30,60,.5)",padding:"1px 6px",borderRadius:4}}>
+                            {pb.event}: {fmtTime(pb.time)}
+                          </span>
+                        ))}
+                        {r.pbs.length>5&&<span style={{fontSize:9,color:"#1e3a5a"}}>+{r.pbs.length-5} more</span>}
+                      </div>
+                    </div>
+                    {r.totalPts>0&&<div style={{textAlign:"center",padding:"6px 12px",
+                      background:"linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,180,0,.06))",
+                      border:"1px solid rgba(255,215,0,.2)",borderRadius:9,flexShrink:0}}>
+                      <div style={{fontSize:20,fontWeight:900,color:"#ffd700",lineHeight:1}}>{r.totalPts}</div>
+                      <div style={{fontSize:8,color:"#8a7020",letterSpacing:".8px",textTransform:"uppercase"}}>pts</div>
+                    </div>}
+                    <div style={{display:"flex",flexDirection:"column",gap:5,flexShrink:0}}>
+                      <button onClick={()=>loadRecruit(r)}
+                        style={{padding:"5px 11px",borderRadius:7,border:"1.5px solid rgba(0,150,220,.35)",
+                          background:"rgba(0,80,150,.2)",color:"#5ab8dc",fontSize:11,fontWeight:700,
+                          cursor:"pointer",fontFamily:"inherit"}}>
+                        Load
+                      </button>
+                      <button onClick={()=>deleteRecruit(r.id)}
+                        style={{padding:"5px 11px",borderRadius:7,border:"1px solid rgba(100,30,30,.4)",
+                          background:"rgba(80,20,20,.2)",color:"#905060",fontSize:11,fontWeight:700,
+                          cursor:"pointer",fontFamily:"inherit"}}>
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* No times found after paste */}
+        {swimmerData&&allPBs.length===0&&(
+          <div style={{...card,border:"1px solid rgba(255,180,50,.2)",animation:"fadeIn .3s ease"}}>
+            <div style={{display:"flex",gap:12,alignItems:"center"}}>
+              <div style={{width:40,height:40,borderRadius:10,background:"rgba(255,160,30,.1)",
+                border:"1px solid rgba(255,160,30,.25)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                <InfoIco size={18} color="#ffb040"/>
+              </div>
+              <div>
+                <div style={{fontSize:14,fontWeight:700,color:"#ffb040",marginBottom:4}}>No SCY Times Detected</div>
+                <div style={{fontSize:12,color:"#7a6a4a",lineHeight:1.7}}>
+                  The pasted text didn't contain recognizable swim times.
+                  Make sure you select the full page on SwimCloud (Ctrl+A then Ctrl+C), not just a portion.
+                </div>
+                <button onClick={handleReset} style={{marginTop:8,background:"rgba(0,80,150,.2)",
+                  border:"1px solid rgba(0,120,200,.3)",borderRadius:7,color:"#4a90c0",fontSize:12,
+                  padding:"6px 14px",cursor:"pointer",fontFamily:"inherit",fontWeight:600}}>
+                  Try again
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
